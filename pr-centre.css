@@ -1,0 +1,12 @@
+/* The Overview layout is a centred flex row of the main column (max 988px), a 48px gap, and the 320px sidebar (1356px
+   total). Padding the row's left by the sidebar plus gap (368px) centres the main column. The padding takes only the room
+   left over beyond 1356px, so narrow windows fall back to GitHub's own layout. The header gets the same shift, only on
+   pages with that row. */
+[class*="PageLayout-PageLayoutContent-"]:has(> [class*="content__"] + [class*="panel__"]) {
+  padding-left: min(368px, max(0px, calc(100% - 1356px)));
+}
+
+body:has([class*="PageLayout-PageLayoutContent-"] > [class*="content__"] + [class*="panel__"]) [class*="constrainedHeader__"] {
+  max-width: calc(1356px + min(368px, max(0px, calc(100vw - 64px - 1356px))));
+  padding-left: min(368px, max(0px, calc(100vw - 64px - 1356px)));
+}

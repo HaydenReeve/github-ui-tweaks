@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Three headings stepping in by level, in Iridium's H1, H2, and H3 colours. -->
+  <rect width="128" height="128" rx="28" fill="#161b22"/>
+  <rect x="20" y="26" width="88" height="18" rx="9" fill="#b8b7f0"/>
+  <rect x="38" y="55" width="70" height="18" rx="9" fill="#e4a9c9"/>
+  <rect x="56" y="84" width="52" height="18" rx="9" fill="#eaae93"/>
+</svg>

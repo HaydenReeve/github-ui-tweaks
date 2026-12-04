@@ -1,0 +1,9 @@
+/* Iridium's default heading colours under the vault's accent: one lightness and chroma, with the hue stepping 60° from
+   the accent's 285° at H1. Dark mode reads the vault's computed values; light mode takes Iridium's light-theme lightness
+   and chroma at the same hues. */
+.markdown-body h1 { color: light-dark(oklch(0.55 0.18 285.3), oklch(0.8 0.08 285.3)); }
+.markdown-body h2 { color: light-dark(oklch(0.55 0.18 345.3), oklch(0.8 0.08 345.3)); }
+.markdown-body h3 { color: light-dark(oklch(0.55 0.18 45.3), oklch(0.8 0.08 45.3)); }
+.markdown-body h4 { color: light-dark(oklch(0.55 0.18 105.3), oklch(0.8 0.08 105.3)); }
+.markdown-body h5 { color: light-dark(oklch(0.55 0.18 165.3), oklch(0.8 0.08 165.3)); }
+.markdown-body h6 { color: light-dark(oklch(0.55 0.18 225.3), oklch(0.8 0.08 225.3)); }
