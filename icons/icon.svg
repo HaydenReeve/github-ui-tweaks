@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <!-- Three headings stepping in by level, in the rank 1, 2, and 3 heading colours of GitHub's dark theme. -->
+  <!-- Three headings stepping in by level, in the rank 1, 2, and 3 heading colours on GitHub's dark theme. -->
   <rect width="128" height="128" rx="28" fill="#161b22"/>
-  <rect x="20" y="26" width="88" height="18" rx="9" fill="#4493f8"/>
-  <rect x="38" y="55" width="70" height="18" rx="9" fill="#ab7df8"/>
-  <rect x="56" y="84" width="52" height="18" rx="9" fill="#db61a2"/>
+  <rect x="20" y="26" width="88" height="18" rx="9" fill="#98c2f8"/>
+  <rect x="38" y="55" width="70" height="18" rx="9" fill="#c8b7f8"/>
+  <rect x="56" y="84" width="52" height="18" rx="9" fill="#e6a9ca"/>
 </svg>

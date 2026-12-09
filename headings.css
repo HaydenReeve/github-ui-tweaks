@@ -1,8 +1,10 @@
-/* GitHub's own Primer foreground colours, so headings follow the GitHub theme in use. headings.js ranks each heading
-   from the highest level in its body, so the top heading present takes the first colour. */
-.markdown-body [data-heading-rank="1"] { color: var(--fgColor-accent); }
-.markdown-body [data-heading-rank="2"] { color: var(--fgColor-done); }
-.markdown-body [data-heading-rank="3"] { color: var(--fgColor-sponsors); }
-.markdown-body [data-heading-rank="4"] { color: var(--fgColor-severe); }
-.markdown-body [data-heading-rank="5"] { color: var(--fgColor-attention); }
-.markdown-body [data-heading-rank="6"] { color: var(--fgColor-success); }
+/* GitHub's own Primer foreground colours, mixed half and half with GitHub's text colour for a pastel tone, so headings
+   follow the GitHub theme in use. OKLab keeps each hue, where OKLCH would swing it towards the text colour's blue.
+   headings.js ranks each heading from the highest level in its body, so the top heading present takes the first
+   colour. */
+.markdown-body [data-heading-rank="1"] { color: color-mix(in oklab, var(--fgColor-accent) 50%, var(--fgColor-default)); }
+.markdown-body [data-heading-rank="2"] { color: color-mix(in oklab, var(--fgColor-done) 50%, var(--fgColor-default)); }
+.markdown-body [data-heading-rank="3"] { color: color-mix(in oklab, var(--fgColor-sponsors) 50%, var(--fgColor-default)); }
+.markdown-body [data-heading-rank="4"] { color: color-mix(in oklab, var(--fgColor-severe) 50%, var(--fgColor-default)); }
+.markdown-body [data-heading-rank="5"] { color: color-mix(in oklab, var(--fgColor-attention) 50%, var(--fgColor-default)); }
+.markdown-body [data-heading-rank="6"] { color: color-mix(in oklab, var(--fgColor-success) 50%, var(--fgColor-default)); }
