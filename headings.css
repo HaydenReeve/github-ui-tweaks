@@ -1,9 +1,8 @@
-/* Iridium's default heading colours under the vault's accent: one lightness and chroma, with the hue stepping 60° from
-   the accent's 285° at H1. Dark mode reads the vault's computed values; light mode takes Iridium's light-theme lightness
-   and chroma at the same hues. */
-.markdown-body h1 { color: light-dark(oklch(0.55 0.18 285.3), oklch(0.8 0.08 285.3)); }
-.markdown-body h2 { color: light-dark(oklch(0.55 0.18 345.3), oklch(0.8 0.08 345.3)); }
-.markdown-body h3 { color: light-dark(oklch(0.55 0.18 45.3), oklch(0.8 0.08 45.3)); }
-.markdown-body h4 { color: light-dark(oklch(0.55 0.18 105.3), oklch(0.8 0.08 105.3)); }
-.markdown-body h5 { color: light-dark(oklch(0.55 0.18 165.3), oklch(0.8 0.08 165.3)); }
-.markdown-body h6 { color: light-dark(oklch(0.55 0.18 225.3), oklch(0.8 0.08 225.3)); }
+/* GitHub's own Primer foreground colours, so headings follow the GitHub theme in use. headings.js ranks each heading
+   from the highest level in its body, so the top heading present takes the first colour. */
+.markdown-body [data-heading-rank="1"] { color: var(--fgColor-accent); }
+.markdown-body [data-heading-rank="2"] { color: var(--fgColor-done); }
+.markdown-body [data-heading-rank="3"] { color: var(--fgColor-sponsors); }
+.markdown-body [data-heading-rank="4"] { color: var(--fgColor-severe); }
+.markdown-body [data-heading-rank="5"] { color: var(--fgColor-attention); }
+.markdown-body [data-heading-rank="6"] { color: var(--fgColor-success); }
