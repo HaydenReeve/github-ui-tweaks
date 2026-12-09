@@ -1,0 +1,234 @@
+/* Pull request list: a wider column, author and stack cards, type and status chips, and the state tabs. pr-list.js
+   builds the headers and writes each row's order and card edges into its own stylesheet. */
+[class*="PageLayout-Content-"]:has(ul[data-ghut-grouped]) {
+  max-width: 1600px;
+}
+
+ul[data-ghut-grouped] {
+  display: flex;
+  flex-direction: column;
+}
+
+/* With author cards, the list's own border gives way to one card per author, and the toolbar becomes its own bar. */
+[class*="listContainer"]:has(> ul[data-ghut-authors]) {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+}
+
+[class*="listContainer"]:has(> ul[data-ghut-authors]) > div:has(+ ul) {
+  border: 1px solid var(--borderColor-default);
+  border-radius: 6px;
+}
+
+.ghut-header {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ghut-header-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ghut-author-header {
+  margin-top: 16px;
+  background: var(--bgColor-inset);
+  border: 1px solid var(--borderColor-default);
+  border-radius: 6px 6px 0 0;
+}
+
+.ghut-author-header .ghut-header-inner {
+  padding: 12px 16px;
+  font-size: 15px;
+}
+
+.ghut-author-header img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+.ghut-author-name {
+  font-weight: 600;
+  color: var(--fgColor-default);
+}
+
+.ghut-stack-header {
+  padding: 8px 12px 0;
+}
+
+.ghut-stack-header.ghut-in-author {
+  border-inline: 1px solid var(--borderColor-default);
+}
+
+.ghut-stack-header .ghut-header-inner {
+  padding: 8px 12px;
+  background: var(--bgColor-muted);
+  border: 1px solid var(--borderColor-default);
+  border-radius: 6px 6px 0 0;
+}
+
+.ghut-stack-header[aria-expanded="false"] {
+  padding-bottom: 8px;
+}
+
+.ghut-stack-header[aria-expanded="false"] .ghut-header-inner {
+  border-radius: 6px;
+}
+
+.ghut-header.ghut-author-last {
+  border-bottom: 1px solid var(--borderColor-default);
+  border-radius: 0 0 6px 6px;
+}
+
+.ghut-author-header.ghut-author-last {
+  border-radius: 6px;
+}
+
+.ghut-toggle {
+  display: flex;
+  padding: 0;
+  color: var(--fgColor-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.ghut-header[aria-expanded="false"] .ghut-toggle svg {
+  transform: rotate(-90deg);
+}
+
+.ghut-stack-icon {
+  display: flex;
+  color: var(--fgColor-done);
+}
+
+.ghut-stack-title {
+  font-weight: 600;
+  color: var(--fgColor-default);
+}
+
+.ghut-meta {
+  font-size: 12px;
+  color: var(--fgColor-muted);
+  white-space: nowrap;
+}
+
+.ghut-stack-progress {
+  display: flex;
+  gap: 3px;
+  margin-inline-start: auto;
+}
+
+.ghut-stack-progress span {
+  width: 14px;
+  height: 4px;
+  background: var(--borderColor-default);
+  border-radius: 2px;
+}
+
+.ghut-stack-progress span.merged {
+  background: var(--fgColor-done);
+}
+
+/* A stack member from another page: a copy of one of GitHub's rows, rewritten by pr-list.js. */
+.ghut-extra-note {
+  margin-inline-start: 4px;
+}
+
+.ghut-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+/* State tabs, in place of GitHub's Open and Closed. */
+[data-ghut-replaced] {
+  display: none !important;
+}
+
+.ghut-tabs {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.ghut-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--fgColor-muted);
+  text-decoration: none;
+}
+
+.ghut-tab:hover {
+  color: var(--fgColor-default);
+  text-decoration: none;
+}
+
+.ghut-tab[aria-current="page"] {
+  font-weight: 600;
+  color: var(--fgColor-default);
+}
+
+.ghut-tab-count:not(:empty) {
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  background: var(--bgColor-neutral-muted);
+  border-radius: 2em;
+}
+
+/* Type chips lead each row; the status takes over GitHub's review column. */
+.ghut-types {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 4px;
+  width: 96px;
+  margin-inline-end: 8px;
+  vertical-align: middle;
+}
+
+.ghut-type,
+.ghut-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--ghut-colour);
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--ghut-colour) 16%, transparent);
+  border-radius: 6px;
+}
+
+.ghut-status svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
+[class*="metadataReview"]:has(> .ghut-status) {
+  justify-content: flex-start;
+  width: 96px;
+  min-width: 96px;
+}
+
+/* GitHub's review button sets its own display, so hiding it takes !important. */
+[class*="metadataReview"]:has(> .ghut-status) > :not(.ghut-status) {
+  display: none !important;
+}
+
+.ghut-status-draft { --ghut-colour: var(--fgColor-muted); }
+.ghut-status-review { --ghut-colour: var(--fgColor-accent); }
+.ghut-status-pending { --ghut-colour: var(--fgColor-attention); }
+.ghut-status-changes { --ghut-colour: var(--fgColor-severe); }
+.ghut-status-failed { --ghut-colour: var(--fgColor-danger); }
+.ghut-status-approved { --ghut-colour: var(--fgColor-success); }
