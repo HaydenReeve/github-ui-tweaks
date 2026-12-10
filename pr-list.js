@@ -1,10 +1,12 @@
 // Reworks a repo's pull request list: author cards with stack cards inside, a type chip before each title, a status in
-// the review column, and All, Open, Drafts, and Closed tabs. GitHub's React list owns its rows, so the script never
-// moves them: it writes each row's order and card edges into its own stylesheet, keyed by PR number, and adds only its
-// own headers, chips, and rows for stack members missing from the list.
+// the review column, unresolved threads on the comment icon, and All, Open, Drafts, and Closed tabs. GitHub's React
+// list owns its rows, so the script never moves them: it writes each row's order and card edges into its own
+// stylesheet, keyed by PR number, and adds only its own headers, chips, and rows for stack members missing from the
+// list.
 //
 // For speed, grouping and status read GitHub's own rows, and stacks come from a session cache that refreshes in the
-// background. Only types, and stack members missing from the list, wait on requests.
+// background. Only types, stack members missing from the list, unresolved threads, and the approvals behind a row with
+// no review decision wait on requests.
 //
 // Content scripts share one global scope, so the script keeps its names inside this function.
 (() => {
@@ -15,8 +17,10 @@
   const FRESH_MS = 60_000;
   const STALE_MS = 15 * 60_000;
   const TYPE_CACHE_MS = 6 * 60 * 60_000;
-  const TYPE_REQUESTS = 4;
+  const REQUESTS_AT_ONCE = 4;
   const COLLAPSED_KEY = 'ghut-collapsed';
+  const THREADS_PAGE = 40;
+  const THREAD_PAGES = 10;
   const BORDER = 'var(--borderColor-default)';
   const TITLE_LINK = 'a[data-testid="listitem-title-link"]';
   const OWN_ROWS = '.ghut-header, .ghut-extra';
@@ -31,11 +35,15 @@
     dot: 'M8 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z',
     eye: 'M8 2c1.981 0 3.671.992 4.933 2.078 1.27 1.091 2.187 2.345 2.637 3.023a1.62 1.62 0 0 1 0 1.798c-.45.678-1.367 1.932-2.637 3.023C11.67 13.008 9.981 14 8 14c-1.981 0-3.671-.992-4.933-2.078C1.797 10.83.88 9.576.43 8.898a1.62 1.62 0 0 1 0-1.798c.45-.677 1.367-1.931 2.637-3.022C4.33 2.992 6.019 2 8 2ZM1.679 7.932a.12.12 0 0 0 0 .136c.411.622 1.241 1.75 2.366 2.717C5.176 11.758 6.527 12.5 8 12.5c1.473 0 2.825-.742 3.955-1.715 1.124-.967 1.954-2.096 2.366-2.717a.12.12 0 0 0 0-.136c-.412-.621-1.242-1.75-2.366-2.717C10.824 4.242 9.473 3.5 8 3.5c-1.473 0-2.825.742-3.955 1.715-1.124.967-1.954 2.096-2.366 2.717ZM8 10a2 2 0 1 1-.001-3.999A2 2 0 0 1 8 10Z',
     fileDiff: 'M1 1.75C1 .784 1.784 0 2.75 0h7.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16H2.75A1.75 1.75 0 0 1 1 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V4.664a.25.25 0 0 0-.073-.177l-2.914-2.914a.25.25 0 0 0-.177-.073ZM8 3.25a.75.75 0 0 1 .75.75v1.5h1.5a.75.75 0 0 1 0 1.5h-1.5v1.5a.75.75 0 0 1-1.5 0V7h-1.5a.75.75 0 0 1 0-1.5h1.5V4A.75.75 0 0 1 8 3.25Zm-3 8a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1-.75-.75Z',
+    history: 'm.427 1.927 1.215 1.215a8.002 8.002 0 1 1-1.6 5.685.75.75 0 1 1 1.493-.154 6.5 6.5 0 1 0 1.18-4.458l1.358 1.358A.25.25 0 0 1 3.896 6H.25A.25.25 0 0 1 0 5.75V2.104a.25.25 0 0 1 .427-.177ZM7.75 4a.75.75 0 0 1 .75.75v2.992l2.028.812a.75.75 0 0 1-.557 1.392l-2.5-1A.751.751 0 0 1 7 8.25v-3.5A.75.75 0 0 1 7.75 4Z',
     pencil: 'M11.013 1.427a1.75 1.75 0 0 1 2.474 0l1.086 1.086a1.75 1.75 0 0 1 0 2.474l-8.61 8.61c-.21.21-.47.364-.756.445l-3.251.93a.75.75 0 0 1-.927-.928l.929-3.25c.081-.286.235-.547.445-.758l8.61-8.61Zm.176 4.823L9.75 4.81l-6.286 6.287a.253.253 0 0 0-.064.108l-.558 1.953 1.953-.558a.249.249 0 0 0 .108-.064Zm1.238-3.763a.25.25 0 0 0-.354 0L10.811 3.75l1.439 1.44 1.263-1.263a.25.25 0 0 0 0-.354Z',
   };
   const svg = (path) =>
     `<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="${path}"/></svg>`;
-  const STATUS_ICONS = { review: 'eye', changes: 'fileDiff', failed: 'x', pending: 'dot', approved: 'check', draft: 'pencil' };
+  const STATUS_ICONS = {
+    review: 'eye', reapprove: 'history', changes: 'fileDiff', failed: 'x', pending: 'dot', approved: 'check',
+    draft: 'pencil',
+  };
   const CHECK_ICONS = {
     SUCCESS: ['octicon-check', 'var(--fgColor-success)', PATHS.check],
     FAILURE: ['octicon-x', 'var(--fgColor-danger)', PATHS.x],
@@ -59,11 +67,12 @@
     }
   };
 
-  const getPayload = async (path) => {
+  const getJson = async (path) => {
     const response = await fetch(path, JSON_REQUEST);
     if (!response.ok) throw new Error(`${path} returned ${response.status}`);
-    return (await response.json()).payload;
+    return response.json();
   };
+  const getPayload = async (path) => (await getJson(path)).payload;
 
   // Runs at most `limit` of the tasks at once.
   const pooled = async (tasks, limit) => {
@@ -119,7 +128,7 @@
   };
 
   // What GitHub's row shows: number, author, draft, open, review, and checks. GitHub fills review and checks a moment
-  // after the row, so the status follows on a later pass.
+  // after the row and shows skeletons until then, so the status follows on a later pass.
   const CHECK_STATES = { 'octicon-check': 'SUCCESS', 'octicon-x': 'FAILURE', 'octicon-dot-fill': 'PENDING' };
   const readRow = (row) => {
     const number = Number(/\/pull\/(\d+)$/.exec(row.querySelector(TITLE_LINK)?.getAttribute('href'))?.[1]);
@@ -139,6 +148,7 @@
       open: /^(Open|Draft)/.test(stateLabel),
       review,
       ci: CHECK_STATES[checkClass],
+      loading: Boolean(row.querySelector('[class*="Skeleton"]')),
     };
   };
 
@@ -163,14 +173,86 @@
     return new Map(results.map((status) => [status.id, status]));
   };
 
-  // A status only for open pull requests: closed ones keep GitHub's review column.
+  // Whether an approval stands on a pull request, or was dismissed, from each reviewer's latest review in the pull
+  // request's own page data. A changes request outranks both.
+  const fetchApproval = async (repo, number) => {
+    const { completedReviews = [] } = await getJson(`/${repo}/pull/${number}/page_data/review_requests`);
+    const has = (state, dismissed) => completedReviews.some((review) => review.state === `REVIEW_STATE_${state}`
+      && (!dismissed || review.dismissedReviewState === `REVIEW_STATE_${dismissed}`));
+    if (has('CHANGES_REQUESTED')) return 'NONE';
+    if (has('APPROVED')) return 'APPROVED';
+    return has('DISMISSED', 'APPROVED') ? 'LAPSED' : 'NONE';
+  };
+
+  // Unresolved review threads on a pull request, from its own page data. The route gives THREADS_PAGE threads at a
+  // time, each page starting after the last thread of the one before.
+  const fetchOpenThreads = async (repo, number) => {
+    let open = 0;
+    let after = '';
+    for (let page = 0; page < THREAD_PAGES; page++) {
+      const { threads = [] } = await getJson(`/${repo}/pull/${number}/page_data/threads${after}`);
+      open += threads.filter((thread) => !thread.isResolved).length;
+      if (threads.length < THREADS_PAGE) break;
+      after = `?after=${encodeURIComponent(threads.at(-1).id)}`;
+    }
+    return open;
+  };
+
+  // Requests for a pull request's own page data share one queue, so at most REQUESTS_AT_ONCE run however the rows
+  // arrive.
+  const asks = [];
+  let asking = 0;
+  const runAsks = () => {
+    while (asking < REQUESTS_AT_ONCE && asks.length) {
+      asking++;
+      asks.shift()().finally(() => {
+        asking--;
+        runAsks();
+      });
+    }
+  };
+
+  // A fact about a pull request from its own page data. The last answer is kept for the session, so a reload draws it
+  // at once. With `ask` set, a pull request not asked about in the last minute is asked again, and a changed answer
+  // redraws the chips.
+  const pageFact = (name, fetchFact) => {
+    const key = `ghut-${name}`;
+    const answers = readJson(sessionStorage, key, {});
+    const askedAt = {};
+    return (repo, number, ask) => {
+      const id = `${repo}#${number}`;
+      if (ask && Date.now() - (askedAt[id] ?? 0) > FRESH_MS) {
+        askedAt[id] = Date.now();
+        asks.push(() => fetchFact(repo, number).then((answer) => {
+          const changed = answer !== answers[id];
+          answers[id] = answer;
+          writeJson(sessionStorage, key, answers);
+          if (changed) schedule();
+        }, (error) => console.warn(`[GitHub UI Tweaks] #${number} has no ${name}:`, error)));
+        runAsks();
+      }
+      return answers[id];
+    };
+  };
+  const approvalOf = pageFact('approvals', fetchApproval);
+  const openThreadsOf = pageFact('threads', fetchOpenThreads);
+
+  // A status only for open pull requests: closed ones keep GitHub's review column. GitHub gives a review decision only
+  // where the base branch requires reviews, so without an approval or a changes request from it, the reviewers' latest
+  // reviews decide between Approved, Re-approve, and Review.
   const statusOf = (info) => {
     if (!info.open) return null;
     if (info.ci === 'FAILURE' || info.ci === 'ERROR') return ['failed', 'Failing', 'Checks failing'];
     if (info.review === 'CHANGES_REQUESTED') return ['changes', 'Changes', 'Changes requested'];
     if (info.ci === 'PENDING' || info.ci === 'EXPECTED') return ['pending', 'Running', 'Checks running'];
-    if (info.review === 'APPROVED') return ['approved', 'Approved', 'Approved'];
-    return info.isDraft ? ['draft', 'WIP', 'Draft in progress'] : ['review', 'Review', 'Awaiting review'];
+    const approved = ['approved', 'Approved', 'Approved'];
+    if (info.review === 'APPROVED') return approved;
+    if (info.isDraft) return ['draft', 'WIP', 'Draft in progress'];
+    const approval = approvalOf(layout.repo, info.number, !info.loading);
+    if (approval === 'APPROVED' && !info.review) return approved;
+    return approval === 'LAPSED'
+      ? ['reapprove', 'Re-approve', 'Approval dismissed, awaiting re-approval']
+      : ['review', 'Review', 'Awaiting review'];
   };
 
   // The type comes from the issue the pull request closes. Only without one do labels named after a type stand in, so
@@ -233,7 +315,7 @@
       const resolved = await resolveTypes(pr);
       types.set(pr.number, resolved);
       cache.set(pr.number, resolved);
-    }), TYPE_REQUESTS);
+    }), REQUESTS_AT_ONCE);
     cache.save();
     return types;
   };
@@ -287,6 +369,21 @@
     chip.dataset.kind = kind;
     chip.title = description;
     cell.append(chip);
+  };
+
+  // Unresolved review threads on an open pull request that is out of draft, as a counter on the corner of the row's
+  // comment icon.
+  const addThreads = (row, info) => {
+    const cell = row.querySelector('svg[aria-label$=" comments"]')?.parentElement;
+    if (!cell) return;
+    const count = (info.open && !info.isDraft && openThreadsOf(layout.repo, info.number, !info.loading)) || 0;
+    const current = cell.querySelector(':scope > .ghut-threads');
+    if (Number(current?.textContent ?? 0) === count) return;
+    current?.remove();
+    if (!count) return;
+    const counter = element('span', 'ghut-threads', String(count));
+    counter.title = `${count} unresolved ${count === 1 ? 'thread' : 'threads'}`;
+    cell.append(counter);
   };
 
   const rowSelector = (number) => `ul[data-ghut-grouped] > li:has(${TITLE_LINK}[href$="/pull/${number}"])`;
@@ -416,7 +513,7 @@
     node.classList.remove(...[...node.classList].filter((name) => name.startsWith('unreadBorder')));
     node.classList.add('ghut-extra');
     node.setAttribute('aria-label', pr.title);
-    node.querySelectorAll('.ghut-types, .ghut-status').forEach((chip) => chip.remove());
+    node.querySelectorAll('.ghut-types, .ghut-status, .ghut-threads').forEach((chip) => chip.remove());
 
     const link = node.querySelector(TITLE_LINK);
     link.href = pr.permalink;
@@ -480,20 +577,24 @@
   };
 
   // GitHub re-renders rows, which drops the chips, so every pass puts back what is missing and follows GitHub's
-  // review and checks as they arrive.
+  // review and checks as they arrive. Thread counters come after every status, so the statuses' requests go first.
   const addAllChips = (list) => {
     if (layout?.list !== list) return;
+    const rows = [];
     for (const row of list.children) {
       if (row.matches('.ghut-header')) continue;
       const info = row.matches('.ghut-extra') ? layout.extras.get(row) : readRow(row);
       if (!info) continue;
       if (layout.types) addTypes(row, layout.types.get(info.number));
       addStatus(row, info);
+      rows.push([row, info]);
     }
+    for (const [row, info] of rows) addThreads(row, info);
   };
 
   const clearList = (list) => {
-    list.querySelectorAll(`:scope > :is(${OWN_ROWS}), .ghut-types, .ghut-status`).forEach((node) => node.remove());
+    list.querySelectorAll(`:scope > :is(${OWN_ROWS}), .ghut-types, .ghut-status, .ghut-threads`)
+      .forEach((node) => node.remove());
     delete list.dataset.ghutGrouped;
     delete list.dataset.ghutAuthors;
   };
@@ -619,7 +720,7 @@
     }
     list.dataset.ghutGrouped = '';
     if (byAuthor) list.dataset.ghutAuthors = '';
-    layout = { list, items, extras, types: null };
+    layout = { list, repo, items, extras, types: null };
     writeLayout();
     addAllChips(list);
     // Types need the list's labels and closing issues, so the type chips follow. Most come from the cache.

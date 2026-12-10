@@ -1,5 +1,5 @@
-/* Pull request list: a wider column, author and stack cards, type and status chips, and the state tabs. pr-list.js
-   builds the headers and writes each row's order and card edges into its own stylesheet. */
+/* Pull request list: a wider column, author and stack cards, type and status chips, thread counters, and the state
+   tabs. pr-list.js builds the headers and writes each row's order and card edges into its own stylesheet. */
 [class*="PageLayout-Content-"]:has(ul[data-ghut-grouped]) {
   max-width: 1600px;
 }
@@ -217,8 +217,8 @@ ul[data-ghut-grouped] {
 
 [class*="metadataReview"]:has(> .ghut-status) {
   justify-content: flex-start;
-  width: 96px;
-  min-width: 96px;
+  width: 104px;
+  min-width: 104px;
 }
 
 /* GitHub's review button sets its own display, so hiding it takes !important. */
@@ -232,3 +232,33 @@ ul[data-ghut-grouped] {
 .ghut-status-changes { --ghut-colour: var(--fgColor-severe); }
 .ghut-status-failed { --ghut-colour: var(--fgColor-danger); }
 .ghut-status-approved { --ghut-colour: var(--fgColor-success); }
+
+/* A dismissed approval: teal, between Review's blue and Approved's green, lifted towards the text colour. */
+.ghut-status-reapprove {
+  --ghut-colour: color-mix(in srgb, var(--display-teal-fgColor) 75%, var(--fgColor-default));
+}
+
+/* Unresolved review threads: a counter on the corner of the comment icon. Every row's icon makes room for it, so the
+   comment counts stay in line. */
+ul[data-ghut-grouped] :has(> svg[aria-label$=" comments"]) {
+  position: relative;
+}
+
+ul[data-ghut-grouped] svg[aria-label$=" comments"] {
+  margin-inline-end: 10px;
+}
+
+.ghut-threads {
+  position: absolute;
+  top: -8px;
+  left: 9px;
+  min-width: 14px;
+  padding: 0 3px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  color: var(--bgColor-default);
+  text-align: center;
+  background: var(--fgColor-attention);
+  border-radius: 7px;
+}
