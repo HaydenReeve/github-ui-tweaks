@@ -1,6 +1,7 @@
 /* Pull request list: a wider column, author and stack cards, type and status chips, thread counters, and the state
    tabs. pr-list.js builds the headers and writes each row's order and card edges into its own stylesheet. */
-[class*="PageLayout-Content-"]:has(ul[data-ghut-grouped]) {
+/* pr-list.js marks the page from a list's first frame, so the column is wide before the rows arrive. */
+html[data-ghut-list] [class*="PageLayout-Content-"] {
   max-width: 1600px;
 }
 

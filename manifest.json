@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "GitHub UI Tweaks",
-  "version": "1.1.0",
+  "version": "1.3.0",
   "description": "Indents and colours rendered GitHub markdown by heading level, centres a pull request's main column, and groups pull request lists by author and stack.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -12,9 +12,15 @@
   "content_scripts": [
     {
       "matches": ["https://github.com/*"],
-      "css": ["headings.css", "pr-centre.css", "pr-list.css"],
-      "js": ["headings.js", "pr-list.js"],
+      "css": ["headings.css", "pr-centre.css"],
+      "js": ["headings.js"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://github.com/*"],
+      "css": ["pr-list.css"],
+      "js": ["pr-list.js"],
+      "run_at": "document_start"
     }
   ]
 }

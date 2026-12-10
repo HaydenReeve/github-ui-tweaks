@@ -4,9 +4,9 @@
 // stylesheet, keyed by PR number, and adds only its own headers, chips, and rows for stack members missing from the
 // list.
 //
-// For speed, grouping and status read GitHub's own rows, and stacks come from a session cache that refreshes in the
-// background. Only types, stack members missing from the list, unresolved threads, and the approvals behind a row with
-// no review decision wait on requests.
+// For speed, grouping and status read GitHub's own rows, and everything a request answers is cached: each pass draws
+// the cached stacks, types, statuses, approvals, and thread counts in the frame the rows arrive, then refreshes them
+// behind and redraws only what changed. The script runs from document start, so a page load groups before it paints.
 //
 // Content scripts share one global scope, so the script keeps its names inside this function.
 (() => {
@@ -15,10 +15,13 @@
     headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'GitHub-Verified-Fetch': 'true' },
   };
   const FRESH_MS = 60_000;
-  const STALE_MS = 15 * 60_000;
+  const FACT_FRESH_MS = 5 * 60_000;
   const TYPE_CACHE_MS = 6 * 60 * 60_000;
-  const REQUESTS_AT_ONCE = 4;
+  const TYPE_KEPT_MS = 30 * 24 * 60 * 60_000;
+  const STORE_KEPT = 500;
+  const REQUESTS_AT_ONCE = 8;
   const COLLAPSED_KEY = 'ghut-collapsed';
+  const MARKS_KEPT = 400;
   const THREADS_PAGE = 40;
   const THREAD_PAGES = 10;
   const BORDER = 'var(--borderColor-default)';
@@ -67,10 +70,47 @@
     }
   };
 
+  // Entries in local storage, which a new tab draws from at once. A changed entry moves to the end, so the oldest go
+  // first once there are more than STORE_KEPT. A burst of changes is saved once, over whatever other tabs have saved.
+  const store = (key) => {
+    const entries = readJson(localStorage, key, {});
+    let saving = false;
+    return {
+      get: (id) => entries[id],
+      set: (id, value) => {
+        delete entries[id];
+        entries[id] = value;
+        for (const old of Object.keys(entries).slice(0, -STORE_KEPT)) delete entries[old];
+        if (saving) return;
+        saving = true;
+        setTimeout(() => {
+          saving = false;
+          const merged = { ...readJson(localStorage, key, {}), ...entries };
+          writeJson(localStorage, key, Object.fromEntries(Object.entries(merged).slice(-STORE_KEPT)));
+        });
+      },
+    };
+  };
+
+  // Timings for the benchmark in bench/, which reads them from the page: each request's start and end, and each
+  // drawing step.
+  const marks = [];
+  const markTime = (name) => {
+    marks.push([name, Math.round(performance.now())]);
+    if (marks.length > MARKS_KEPT) marks.shift();
+    if (document.documentElement) document.documentElement.dataset.ghutMarks = JSON.stringify(marks);
+  };
+
   const getJson = async (path) => {
-    const response = await fetch(path, JSON_REQUEST);
-    if (!response.ok) throw new Error(`${path} returned ${response.status}`);
-    return response.json();
+    const name = path.replace(/\?.*/, '');
+    markTime(`> ${name}`);
+    try {
+      const response = await fetch(path, JSON_REQUEST);
+      if (!response.ok) throw Object.assign(new Error(`${path} returned ${response.status}`), { status: response.status });
+      return await response.json();
+    } finally {
+      markTime(`< ${name}`);
+    }
   };
   const getPayload = async (path) => (await getJson(path)).payload;
 
@@ -82,41 +122,50 @@
     }));
   };
 
-  // The repo's open stacks, from GitHub's own stack pages. A repo without stacks, or a stack that closes between
-  // requests, leaves those pull requests ungrouped.
+  // The repo's open stacks, from GitHub's own stack pages. A repo without stacks has none, and a stack that closes
+  // between requests is left out. Any other failure rejects, so a bad answer never replaces a good one. Fields that
+  // change with every request are left out, so two answers differ only when a stack does.
   const fetchStacks = async (repo) => {
-    const list = await getPayload(`/${repo}/stacks`).then((p) => p.repoStacksListRoute?.stacks ?? [], () => []);
-    const details = await Promise.allSettled(list.map((s) => getPayload(new URL(s.url, location.origin).pathname)));
-    return details.map((detail) => detail.value?.repoStackDetailRoute)
+    const missing = (fallback) => (error) => {
+      if (error.status === 404) return fallback;
+      throw error;
+    };
+    const list = await getPayload(`/${repo}/stacks`).then((p) => p.repoStacksListRoute?.stacks ?? [], missing([]));
+    const details = await Promise.all(list.map((s) => getPayload(new URL(s.url, location.origin).pathname)
+      .catch(missing(null))));
+    return details.map((detail) => detail?.repoStackDetailRoute)
       .filter((route) => route?.stack && route.pullRequests?.length)
       .map(({ stack, pullRequests }) => {
         const bottom = pullRequests.find((pr) => pr.stackPosition === 1) ?? pullRequests[0];
-        return { ...stack, title: bottom.title, author: bottom.author?.displayLogin, pullRequests };
+        const steady = pullRequests.map(({ commitHeadShaChannel, isReadByCurrentUser, ...pr }) => pr);
+        return { ...stack, title: bottom.title, author: bottom.author?.displayLogin, pullRequests: steady };
       });
   };
 
-  // Stacks from the session cache when there are any, so the list groups at once. A cache older than a minute
-  // refreshes in the background, and `onChange` runs when the refresh differs.
-  const refreshing = new Set();
-  const loadStacks = async (repo, onChange) => {
+  // The last stacks at once, so the list groups in the frame its rows arrive: this page's own last answer, or else the
+  // one kept in local storage. An answer older than a minute refreshes behind, one request per repo at a time, and
+  // `onChange` runs when the refresh differs. A failed refresh keeps the last stacks and waits a minute.
+  const stackAnswers = new Map();
+  const stackRefreshes = new Map();
+  const loadStacks = (repo, onChange) => {
     const key = `ghut-stacks:${repo}`;
-    const cached = readJson(sessionStorage, key, null);
-    const age = Date.now() - (cached?.at ?? 0);
-    const refresh = () => {
-      if (refreshing.has(repo)) return null;
-      refreshing.add(repo);
-      return fetchStacks(repo).then((stacks) => {
-        writeJson(sessionStorage, key, { at: Date.now(), stacks });
+    const last = stackAnswers.get(repo) ?? readJson(localStorage, key, null);
+    const stacks = last?.stacks ?? [];
+    if (Date.now() - (last?.at ?? 0) > FRESH_MS && !stackRefreshes.has(repo)) {
+      stackRefreshes.set(repo, fetchStacks(repo).then((fresh) => {
+        stackAnswers.set(repo, { at: Date.now(), stacks: fresh });
+        writeJson(localStorage, key, stackAnswers.get(repo));
+        return fresh;
+      }, (error) => {
+        console.warn('[GitHub UI Tweaks] The stacks did not refresh:', error);
+        stackAnswers.set(repo, { at: Date.now(), stacks });
         return stacks;
-      }).finally(() => refreshing.delete(repo));
-    };
-    if (!cached || age > STALE_MS) return (await refresh()) ?? cached?.stacks ?? [];
-    if (age > FRESH_MS) {
-      refresh()?.then((stacks) => {
-        if (JSON.stringify(stacks) !== JSON.stringify(cached.stacks)) onChange();
-      }, () => {});
+      }).finally(() => stackRefreshes.delete(repo)));
     }
-    return cached.stacks;
+    stackRefreshes.get(repo)?.then((fresh) => {
+      if (JSON.stringify(fresh) !== JSON.stringify(stacks)) onChange();
+    });
+    return stacks;
   };
 
   const stacksByNumber = (stacks) => {
@@ -164,13 +213,16 @@
     checks: status?.statusCheckRollup,
   });
 
-  // Review and check status for pull requests outside the list.
+  // Review and check status for pull requests outside the list, by pull request id. The last answers are kept, so
+  // their rows draw with a status at once.
+  const statusKey = (repo) => `ghut-status:${repo}`;
   const loadStatus = async (repo, pullRequests) => {
-    if (!pullRequests.length) return new Map();
     const query = new URLSearchParams();
     pullRequests.forEach((pr) => query.append('pr_ids[]', pr.id));
     const { results } = (await getPayload(`/${repo}/pulls/_deferred?${query}`)).repoPullsDashboardDeferredRoute;
-    return new Map(results.map((status) => [status.id, status]));
+    const kept = store(statusKey(repo));
+    results.forEach((status) => kept.set(status.id, status));
+    return Object.fromEntries(results.map((status) => [status.id, status]));
   };
 
   // Whether an approval stands on a pull request, or was dismissed, from each reviewer's latest review in the pull
@@ -212,26 +264,24 @@
     }
   };
 
-  // A fact about a pull request from its own page data. The last answer is kept for the session, so a reload draws it
-  // at once. With `ask` set, a pull request not asked about in the last minute is asked again, and a changed answer
-  // redraws the chips.
+  // A fact about a pull request from its own page data. The last answer is kept, so the next page draws it at once.
+  // With `ask` set, a pull request this page has not asked about in the last five minutes is asked again, and a
+  // changed answer redraws the chips.
   const pageFact = (name, fetchFact) => {
-    const key = `ghut-${name}`;
-    const answers = readJson(sessionStorage, key, {});
+    const answers = store(`ghut-${name}`);
     const askedAt = {};
     return (repo, number, ask) => {
       const id = `${repo}#${number}`;
-      if (ask && Date.now() - (askedAt[id] ?? 0) > FRESH_MS) {
+      if (ask && Date.now() - (askedAt[id] ?? 0) > FACT_FRESH_MS) {
         askedAt[id] = Date.now();
         asks.push(() => fetchFact(repo, number).then((answer) => {
-          const changed = answer !== answers[id];
-          answers[id] = answer;
-          writeJson(sessionStorage, key, answers);
-          if (changed) schedule();
+          if (answer === answers.get(id)) return;
+          answers.set(id, answer);
+          schedule();
         }, (error) => console.warn(`[GitHub UI Tweaks] #${number} has no ${name}:`, error)));
         runAsks();
       }
-      return answers[id];
+      return answers.get(id);
     };
   };
   const approvalOf = pageFact('approvals', fetchApproval);
@@ -240,38 +290,50 @@
   // A status only for open pull requests: closed ones keep GitHub's review column. GitHub gives a review decision only
   // where the base branch requires reviews, so without an approval or a changes request from it, the reviewers' latest
   // reviews decide between Approved, Re-approve, and Review.
+  const STATUSES = {
+    failed: ['Failing', 'Checks failing'],
+    changes: ['Changes', 'Changes requested'],
+    pending: ['Running', 'Checks running'],
+    approved: ['Approved', 'Approved'],
+    draft: ['WIP', 'Draft in progress'],
+    reapprove: ['Re-approve', 'Approval dismissed, awaiting re-approval'],
+    review: ['Review', 'Awaiting review'],
+  };
   const statusOf = (info) => {
     if (!info.open) return null;
-    if (info.ci === 'FAILURE' || info.ci === 'ERROR') return ['failed', 'Failing', 'Checks failing'];
-    if (info.review === 'CHANGES_REQUESTED') return ['changes', 'Changes', 'Changes requested'];
-    if (info.ci === 'PENDING' || info.ci === 'EXPECTED') return ['pending', 'Running', 'Checks running'];
-    const approved = ['approved', 'Approved', 'Approved'];
-    if (info.review === 'APPROVED') return approved;
-    if (info.isDraft) return ['draft', 'WIP', 'Draft in progress'];
+    if (info.ci === 'FAILURE' || info.ci === 'ERROR') return 'failed';
+    if (info.review === 'CHANGES_REQUESTED') return 'changes';
+    if (info.ci === 'PENDING' || info.ci === 'EXPECTED') return 'pending';
+    if (info.review === 'APPROVED') return 'approved';
+    if (info.isDraft) return 'draft';
     const approval = approvalOf(layout.repo, info.number, !info.loading);
-    if (approval === 'APPROVED' && !info.review) return approved;
-    return approval === 'LAPSED'
-      ? ['reapprove', 'Re-approve', 'Approval dismissed, awaiting re-approval']
-      : ['review', 'Review', 'Awaiting review'];
+    if (approval === 'APPROVED' && !info.review) return 'approved';
+    return approval === 'LAPSED' ? 'reapprove' : 'review';
   };
 
   // The type comes from the issue the pull request closes. Only without one do labels named after a type stand in, so
-  // a pull request can show several types or none. Each pull request's types are cached for six hours.
+  // a pull request can show several types or none. Each pull request's types are kept for a month, drawn at once, and
+  // checked again after six hours.
   const LABEL_TYPES = {
     bug: { name: 'Bug', color: 'RED' },
     enhancement: { name: 'Enhancement', color: 'GREEN' },
     chore: { name: 'Chore', color: 'YELLOW' },
   };
 
+  const typeCaches = new Map();
   const typeCache = (repo) => {
+    if (typeCaches.has(repo)) return typeCaches.get(repo);
     const key = `ghut-types:${repo}`;
     const entries = readJson(localStorage, key, {});
-    return {
-      get: (number) => (Date.now() - (entries[number]?.at ?? 0) < TYPE_CACHE_MS ? entries[number].types : undefined),
+    const cache = {
+      get: (number) => entries[number]?.types,
+      fresh: (number) => Date.now() - (entries[number]?.at ?? 0) < TYPE_CACHE_MS,
       set: (number, types) => { entries[number] = { at: Date.now(), types }; },
       save: () => writeJson(localStorage, key, Object.fromEntries(
-        Object.entries(entries).filter(([, entry]) => Date.now() - entry?.at < TYPE_CACHE_MS))),
+        Object.entries(entries).filter(([, entry]) => Date.now() - entry?.at < TYPE_KEPT_MS))),
     };
+    typeCaches.set(repo, cache);
+    return cache;
   };
 
   // GitHub links a single closing issue straight to that issue's page data. With several it gives no link, so labels
@@ -301,23 +363,22 @@
     return (await getPayload(location.pathname + location.search)).repoPullsDashboardContentRoute.results;
   };
 
-  const loadTypes = async (repo, numbers, extras) => {
-    const cache = typeCache(repo);
-    const types = new Map();
-    const missing = numbers.filter((n) => {
-      const cached = cache.get(n);
-      if (cached) types.set(n, cached);
-      return !cached;
-    });
-    const data = [...extras];
+  // Resolves into `types` the types the cache lacks or last checked over six hours ago, for listed pull requests and
+  // stack members outside the list, and says whether it resolved any.
+  const loadTypes = async (cache, types, numbers, extras) => {
+    const missing = numbers.filter((n) => !cache.fresh(n));
+    const data = extras.filter((pr) => !cache.fresh(pr.number));
     if (missing.length) data.push(...(await listData(missing)).filter((pr) => missing.includes(pr.number)));
-    await pooled(data.filter((pr) => !types.has(pr.number)).map((pr) => async () => {
-      const resolved = await resolveTypes(pr);
-      types.set(pr.number, resolved);
-      cache.set(pr.number, resolved);
-    }), REQUESTS_AT_ONCE);
-    cache.save();
-    return types;
+    try {
+      await pooled(data.map((pr) => async () => {
+        const resolved = await resolveTypes(pr);
+        types.set(pr.number, resolved);
+        cache.set(pr.number, resolved);
+      }), REQUESTS_AT_ONCE);
+    } finally {
+      if (data.length) cache.save();
+    }
+    return data.length > 0;
   };
 
   const collapsed = () => new Set(readJson(localStorage, COLLAPSED_KEY, []));
@@ -340,30 +401,46 @@
     return node;
   };
 
-  // Type chips lead the row, in a fixed-width column that keeps its width when a pull request has no type.
-  const addTypes = (row, types) => {
+  // Type chips lead the row in a fixed-width column. The column is there from the first pass, before any type is
+  // known, so the title never moves when the chips arrive.
+  const addTypes = (row, types = []) => {
     const heading = row.querySelector(TITLE_LINK)?.closest('h3, h4');
-    if (!heading || row.querySelector('.ghut-types')) return;
-    const chips = element('span', 'ghut-types');
-    for (const type of types ?? []) {
+    if (!heading) return;
+    const names = types.map((type) => `${type.name}:${type.color}`).join(',');
+    let chips = row.querySelector('.ghut-types');
+    if (chips?.dataset.types === names) return;
+    if (!chips) {
+      chips = element('span', 'ghut-types');
+      heading.before(chips);
+    }
+    chips.dataset.types = names;
+    chips.replaceChildren(...types.map((type) => {
       const chip = element('span', 'ghut-type', type.name);
       chip.style.setProperty('--ghut-colour', `var(--display-${type.color?.toLowerCase()}-fgColor, var(--fgColor-muted))`);
-      chips.append(chip);
-    }
-    heading.before(chips);
+      return chip;
+    }));
   };
 
-  // The status takes over GitHub's review column, just after the stack column, and changes when GitHub fills in the
-  // row's review and checks.
+  // The status takes over GitHub's review column, just after the stack column. While GitHub fills in the row's review
+  // and checks, the chip keeps the last status it showed for the pull request, then follows what GitHub gives.
+  const lastKinds = store('ghut-kinds');
   const addStatus = (row, info) => {
     const cell = row.querySelector('[class*="metadataReview"]');
     if (!cell) return;
-    const status = statusOf(info);
+    const id = `${layout.repo}#${info.number}`;
+    let kind = statusOf(info);
+    const last = lastKinds.get(id);
+    if (info.loading) {
+      if (kind && STATUSES[last]) kind = last;
+    } else if (info.loading === false && kind && last !== kind) {
+      // Only a row GitHub has filled is remembered. A stack member outside the list may have no status yet.
+      lastKinds.set(id, kind);
+    }
     const current = cell.querySelector(':scope > .ghut-status');
-    if (current?.dataset.kind === status?.[0]) return;
+    if (current?.dataset.kind === (kind ?? undefined)) return;
     current?.remove();
-    if (!status) return;
-    const [kind, text, description] = status;
+    if (!kind) return;
+    const [text, description] = STATUSES[kind];
     const chip = icon(`ghut-status ghut-status-${kind}`, PATHS[STATUS_ICONS[kind]]);
     chip.append(element('span', 'ghut-status-text', text));
     chip.dataset.kind = kind;
@@ -394,7 +471,7 @@
   const rowStyle = document.createElement('style');
 
   const writeLayout = () => {
-    if (!rowStyle.isConnected) document.head.append(rowStyle);
+    if (!rowStyle.isConnected) (document.head ?? document.documentElement).append(rowStyle);
     if (!layout) {
       rowStyle.textContent = '';
       return;
@@ -580,12 +657,13 @@
   // review and checks as they arrive. Thread counters come after every status, so the statuses' requests go first.
   const addAllChips = (list) => {
     if (layout?.list !== list) return;
+    if (layout.extrasWait && !list.querySelector(`:scope > li:not(${OWN_ROWS}) [class*="Skeleton"]`)) layout.drawExtras();
     const rows = [];
     for (const row of list.children) {
       if (row.matches('.ghut-header')) continue;
       const info = row.matches('.ghut-extra') ? layout.extras.get(row) : readRow(row);
       if (!info) continue;
-      if (layout.types) addTypes(row, layout.types.get(info.number));
+      addTypes(row, layout.types.get(info.number));
       addStatus(row, info);
       rows.push([row, info]);
     }
@@ -622,29 +700,38 @@
     return units;
   };
 
-  const isClosedView = () =>
-    activeTab(splitQuery(new URLSearchParams(location.search).get('q') ?? '').state) === 'Closed';
+  // GitHub's own rows, by their links: cheap enough to check on every change to the page.
+  const rowsKey = (list) => [...list.querySelectorAll(`:scope > li:not(.ghut-extra) ${TITLE_LINK}`)]
+    .map((link) => link.getAttribute('href')).join(' ');
 
   // Each new set of rows starts a pass. A pass that outlives its list, or is overtaken by a newer pass, stops.
   let generation = 0;
 
-  const groupList = async () => {
+  const groupList = () => {
     const match = LIST_PATH.exec(location.pathname);
-    const list = document.querySelector(TITLE_LINK)?.closest('ul');
-    if (!match || !list) {
+    // The wide column holds from a list page's first frame, before its rows arrive.
+    document.documentElement?.toggleAttribute('data-ghut-list', Boolean(match));
+    const list = match && document.querySelector(TITLE_LINK)?.closest('ul');
+    if (!list) {
       document.querySelectorAll('ul[data-ghut-signature]').forEach((stale) => {
         clearList(stale);
         delete stale.dataset.ghutSignature;
+        delete stale.dataset.ghutRows;
       });
-      layout = null;
-      writeLayout();
+      if (layout) {
+        layout = null;
+        writeLayout();
+      }
       return;
     }
+    list.dataset.ghutRows = rowsKey(list);
     const repo = `${match[1]}/${match[2]}`;
     addTabs(repo, list);
     const rows = [...list.children].filter((row) => !row.matches(OWN_ROWS)).map(readRow).filter(Boolean);
     const numbers = rows.map((info) => info.number);
-    const signature = `${location.pathname}${location.search}:${numbers.join(',')}`;
+    // Only new rows, or a row whose state or author GitHub has since filled in, regroup the list. A new address over
+    // the old rows changes nothing until GitHub swaps them.
+    const signature = `${repo}:${rows.map((info) => [info.number, info.open, info.isDraft, info.login]).join(';')}`;
     if (list.dataset.ghutSignature === signature) {
       addAllChips(list);
       return;
@@ -652,10 +739,6 @@
     list.dataset.ghutSignature = signature;
     const run = ++generation;
     const current = () => run === generation && list.isConnected && list.dataset.ghutSignature === signature;
-    // Drop the old grouping at once, so new rows never show under old headers while the data loads.
-    clearList(list);
-    layout = null;
-    writeLayout();
 
     // A stack refresh that differs regroups the list.
     const regroup = () => {
@@ -664,16 +747,21 @@
         schedule();
       }
     };
-    let stacks;
+    // A step that fails leaves GitHub's own list, until new rows or new stacks try again.
     try {
-      stacks = stacksByNumber(await loadStacks(repo, regroup));
+      drawGroups(list, repo, rows, numbers, current, regroup);
     } catch (error) {
-      console.warn('[GitHub UI Tweaks] The pull request list has no stacks:', error);
-      stacks = new Map();
+      console.warn('[GitHub UI Tweaks] The pull request list could not be grouped:', error);
+      clearList(list);
+      layout = null;
+      writeLayout();
     }
-    if (!current()) return;
+  };
 
-    const units = buildUnits(rows, stacks, !isClosedView());
+  const drawGroups = (list, repo, rows, numbers, current, regroup) => {
+    const stacks = stacksByNumber(loadStacks(repo, regroup));
+    // A list with an open pull request fills its stacks; a list of closed ones shows only what it lists.
+    const units = buildUnits(rows, stacks, rows.some((info) => info.open));
     const me = document.querySelector('meta[name="user-login"]')?.content;
     const authors = [...new Set(units.map((unit) => unit.author))].sort((a, b) => (b === me) - (a === me));
     const byAuthor = authors.length > 1;
@@ -689,6 +777,8 @@
       }
       items.push({ ...item, node });
     };
+    // The old grouping goes and the new one is drawn in the same frame, so the list never shows ungrouped.
+    clearList(list);
     for (const login of authors) {
       // Lone pull requests first, then stacks, each in list order.
       const own = units.filter((unit) => unit.author === login).sort((a, b) => Boolean(a.stack) - Boolean(b.stack));
@@ -718,25 +808,15 @@
         }
       }
     }
-    list.dataset.ghutGrouped = '';
-    if (byAuthor) list.dataset.ghutAuthors = '';
-    layout = { list, repo, items, extras, types: null };
-    writeLayout();
-    addAllChips(list);
-    // Types need the list's labels and closing issues, so the type chips follow. Most come from the cache.
-    const types = loadTypes(repo, numbers, extraData);
-    // A pass that stops early never awaits the types, so their failure is handled here as well as below.
-    types.catch(() => {});
 
-    // Stack members missing from the list wait on their status, then appear in place.
-    if (extraData.length) {
-      const statuses = await loadStatus(repo, extraData).catch((error) => {
-        console.warn('[GitHub UI Tweaks] Stack members outside the list have no status:', error);
-        return new Map();
-      });
-      if (!current()) return;
+    // Stack members missing from the list are drawn at once, with the last status kept for each. A copy of
+    // a row GitHub is still filling has no checks to rewrite, so `extrasWait` draws them again once the rows fill.
+    let statuses = readJson(localStorage, statusKey(repo), {});
+    const drawExtras = () => {
+      extras.forEach((info, node) => node.remove());
+      extras.clear();
       for (const item of items.filter((i) => i.extra)) {
-        const info = fromData(item.extra, statuses.get(item.extra.id));
+        const info = fromData(item.extra, statuses[item.extra.id]);
         try {
           const node = extraRow(list, repo, item.extra, info);
           node.style.order = item.order;
@@ -746,18 +826,42 @@
           console.warn(`[GitHub UI Tweaks] Could not draw #${item.number} in its stack:`, error);
         }
       }
-      writeLayout();
-      addAllChips(list);
+      layout.extrasWait = Boolean(extras.size && list.querySelector(`:scope > li:not(${OWN_ROWS}) [class*="Skeleton"]`));
+    };
+
+    // Types the cache holds are drawn at once, and the rest follow.
+    const typeStore = typeCache(repo);
+    const types = new Map();
+    for (const number of [...numbers, ...extraData.map((pr) => pr.number)]) {
+      const cached = typeStore.get(number);
+      if (cached) types.set(number, cached);
     }
 
-    try {
-      const loaded = await types;
-      if (!current()) return;
-      layout.types = loaded;
-      addAllChips(list);
-    } catch (error) {
-      if (current()) console.warn('[GitHub UI Tweaks] The pull request list has no types:', error);
+    list.dataset.ghutGrouped = '';
+    if (byAuthor) list.dataset.ghutAuthors = '';
+    layout = { list, repo, items, extras, types, drawExtras, extrasWait: false };
+    drawExtras();
+    writeLayout();
+    addAllChips(list);
+    markTime(`grouped ${numbers.length}`);
+
+    if (extraData.length) {
+      loadStatus(repo, extraData).then((fresh) => {
+        const changed = extraData.some((pr) => JSON.stringify(fresh[pr.id]) !== JSON.stringify(statuses[pr.id]));
+        if (!current() || !changed) return;
+        statuses = fresh;
+        drawExtras();
+        addAllChips(list);
+        markTime('extras');
+      }, (error) => console.warn('[GitHub UI Tweaks] Stack members outside the list have no status:', error));
     }
+    loadTypes(typeStore, types, numbers, extraData).then((added) => {
+      if (!current() || !added) return;
+      addAllChips(list);
+      markTime('types');
+    }, (error) => {
+      if (current()) console.warn('[GitHub UI Tweaks] The pull request list has no types:', error);
+    });
   };
 
   // State tabs that replace GitHub's Open and Closed. All is every open pull request, Open leaves drafts to the Drafts
@@ -789,11 +893,10 @@
     return state.includes('is:open') ? 'All' : null;
   };
 
-  // Counts are cached for the session for a minute, so moving between tabs shows them at once.
+  // Counts are kept for the session, so moving between tabs shows the last ones at once. Counts older than a minute
+  // are asked for again.
+  const countsKey = (repo, base) => `ghut-counts:${repo}|${base.join(' ')}`;
   const loadCounts = async (repo, base) => {
-    const key = `ghut-counts:${repo}|${base.join(' ')}`;
-    const cached = readJson(sessionStorage, key, null);
-    if (cached && Date.now() - cached.at < FRESH_MS) return cached.counts;
     const route = (tokens) => getPayload(`/${repo}/pulls?q=${encodeURIComponent([...base, ...tokens].join(' '))}`)
       .then((payload) => payload.repoPullsDashboardContentRoute);
     const [all, drafts] = await Promise.all([route([]), route(['is:open', 'draft:true'])]);
@@ -803,7 +906,7 @@
       Drafts: drafts.openCount,
       Closed: all.closedCount,
     };
-    writeJson(sessionStorage, key, { at: Date.now(), counts });
+    writeJson(sessionStorage, countsKey(repo, base), { at: Date.now(), counts });
     return counts;
   };
 
@@ -865,9 +968,13 @@
       tabs.append(link);
     }
     states.after(tabs);
-    loadCounts(repo, base)
-      .then((counts) => TABS.forEach(({ label }) => { counters[label].textContent = counts[label].toLocaleString(); }))
-      .catch((error) => console.warn('[GitHub UI Tweaks] The state tabs have no counts:', error));
+    const show = (counts) => TABS.forEach(({ label }) => { counters[label].textContent = counts[label]?.toLocaleString() ?? ''; });
+    const cached = readJson(sessionStorage, countsKey(repo, base), null);
+    if (cached) show(cached.counts);
+    if (Date.now() - (cached?.at ?? 0) > FRESH_MS) {
+      loadCounts(repo, base).then(show)
+        .catch((error) => console.warn('[GitHub UI Tweaks] The state tabs have no counts:', error));
+    }
   };
 
   let scheduled = false;
@@ -881,8 +988,13 @@
     }
   };
 
-  // GitHub swaps rows with React and navigates without reloading. The signature check stops the script's own
+  // GitHub swaps rows with React and navigates without reloading. New rows are grouped at once, before the frame that
+  // would paint them bare. Every other change waits for the next frame, and the signature check stops the script's own
   // insertions from regrouping the list.
-  new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(() => {
+    const list = LIST_PATH.test(location.pathname) && document.querySelector(TITLE_LINK)?.closest('ul');
+    if (list && list.dataset.ghutRows !== rowsKey(list)) groupList();
+    else schedule();
+  }).observe(document, { childList: true, subtree: true });
   groupList();
 })();
