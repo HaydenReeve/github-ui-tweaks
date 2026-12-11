@@ -1,6 +1,5 @@
-// Mirrors the Heading Level Indent plugin for Obsidian at 20px a level: content under an Hn sits (n - 1) steps in, and
-// the Hn itself one step left of its content, so H1 and H2 both sit flush. Content before the first heading stays
-// flush.
+// Mirrors Obsidian's Heading Level Indent plugin at 20px a level: content under an Hn sits (n - 1) steps in, and the
+// Hn itself one step left of its content, so H1 and H2 both sit flush. Content before the first heading stays flush.
 const STEP_PX = 20;
 const HEADING_TAG = /^H([1-6])$/;
 
