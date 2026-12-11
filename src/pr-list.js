@@ -92,7 +92,7 @@
     };
   };
 
-  // Timings for the benchmark in bench/, which reads them from the page: each request's start and end, and each
+  // Timings for the benchmark in tests/bench/, which reads them from the page: each request's start and end, and each
   // drawing step.
   const marks = [];
   const markTime = (name) => {
