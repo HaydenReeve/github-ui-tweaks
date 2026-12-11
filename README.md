@@ -7,11 +7,11 @@
 This browser extension makes GitHub read like a document. It indents and colours markdown by heading level, centres a pull request's main column, and groups a repository's pull request list by author and stack.
 
 <p align="center">
-  <img src="./assets/readme/pr-list.png" width="100%" alt="A pull request list grouped into author cards and a stack card, with status chips and thread counters.">
+  <img src="./assets/readme/pr-list.png" width="100%" alt="A pull request list grouped into author cards and a stack card, with type chips, status chips, and thread counters.">
 </p>
 
 <p align="center">
-  <img src="./assets/readme/headings.png" width="100%" alt="A markdown body with each heading in its level's colour and its content indented by level.">
+  <img src="./assets/readme/headings.png" width="75%" alt="A repository README with each heading in its level's colour and its content indented by level.">
 </p>
 
 ## What It Changes
