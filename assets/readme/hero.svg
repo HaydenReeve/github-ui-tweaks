@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="title desc">
+  <title id="title">GitHub UI Tweaks</title>
+  <desc id="desc">The project name as an H1 in blue, with the tagline 'A browser extension that makes GitHub read like a document.' beneath it. Three features follow as markdown headings that the extension indents and colours by level: an H2 in purple, an H3 in pink one step in, and an H4 in orange two steps in. A footer reads 'Manifest V3 · MIT'.</desc>
+
+  <rect width="1200" height="400" rx="24" fill="#0d1117"/>
+
+  <g id="indent-guides" stroke="#30363d" stroke-width="2" stroke-dasharray="4 8">
+    <line x1="150" y1="214" x2="150" y2="372"/>
+    <line x1="206" y1="282" x2="206" y2="372"/>
+    <line x1="262" y1="332" x2="262" y2="372"/>
+  </g>
+
+  <g id="rank-labels" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#6e7681" text-anchor="end">
+    <text x="118" y="114">h1</text>
+    <text x="118" y="251">h2</text>
+    <text x="118" y="306">h3</text>
+    <text x="118" y="356">h4</text>
+  </g>
+
+  <g id="body" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+    <text x="150" y="116" font-size="64" font-weight="700" fill="#98c2f8">GitHub UI Tweaks</text>
+    <rect x="150" y="140" width="986" height="2" fill="#30363d"/>
+    <text x="150" y="190" font-size="24" fill="#e6edf3">A browser extension that makes GitHub read like a document.</text>
+    <text x="150" y="252" font-size="36" font-weight="600" fill="#c8b7f8">Headings step in by level</text>
+    <text x="206" y="307" font-size="30" font-weight="600" fill="#e6a9ca">Pull request pages centre on screen</text>
+    <text x="262" y="357" font-size="26" font-weight="600" fill="#e6af95">Pull request lists group by author and stack</text>
+  </g>
+
+  <g id="icon" transform="translate(1056 44) scale(0.625)">
+    <rect width="128" height="128" rx="28" fill="#161b22"/>
+    <rect x="20" y="26" width="88" height="18" rx="9" fill="#98c2f8"/>
+    <rect x="38" y="55" width="70" height="18" rx="9" fill="#c8b7f8"/>
+    <rect x="56" y="84" width="52" height="18" rx="9" fill="#e6a9ca"/>
+  </g>
+
+  <text x="1136" y="357" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#6e7681" text-anchor="end">Manifest V3 · MIT</text>
+</svg>
