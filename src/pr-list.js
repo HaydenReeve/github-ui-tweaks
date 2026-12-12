@@ -40,12 +40,13 @@
     fileDiff: 'M1 1.75C1 .784 1.784 0 2.75 0h7.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16H2.75A1.75 1.75 0 0 1 1 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V4.664a.25.25 0 0 0-.073-.177l-2.914-2.914a.25.25 0 0 0-.177-.073ZM8 3.25a.75.75 0 0 1 .75.75v1.5h1.5a.75.75 0 0 1 0 1.5h-1.5v1.5a.75.75 0 0 1-1.5 0V7h-1.5a.75.75 0 0 1 0-1.5h1.5V4A.75.75 0 0 1 8 3.25Zm-3 8a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1-.75-.75Z',
     history: 'm.427 1.927 1.215 1.215a8.002 8.002 0 1 1-1.6 5.685.75.75 0 1 1 1.493-.154 6.5 6.5 0 1 0 1.18-4.458l1.358 1.358A.25.25 0 0 1 3.896 6H.25A.25.25 0 0 1 0 5.75V2.104a.25.25 0 0 1 .427-.177ZM7.75 4a.75.75 0 0 1 .75.75v2.992l2.028.812a.75.75 0 0 1-.557 1.392l-2.5-1A.751.751 0 0 1 7 8.25v-3.5A.75.75 0 0 1 7.75 4Z',
     pencil: 'M11.013 1.427a1.75 1.75 0 0 1 2.474 0l1.086 1.086a1.75 1.75 0 0 1 0 2.474l-8.61 8.61c-.21.21-.47.364-.756.445l-3.251.93a.75.75 0 0 1-.927-.928l.929-3.25c.081-.286.235-.547.445-.758l8.61-8.61Zm.176 4.823L9.75 4.81l-6.286 6.287a.253.253 0 0 0-.064.108l-.558 1.953 1.953-.558a.249.249 0 0 0 .108-.064Zm1.238-3.763a.25.25 0 0 0-.354 0L10.811 3.75l1.439 1.44 1.263-1.263a.25.25 0 0 0 0-.354Z',
+    person: 'M10.561 8.073a6.005 6.005 0 0 1 3.432 5.142.75.75 0 1 1-1.498.07 4.5 4.5 0 0 0-8.99 0 .75.75 0 0 1-1.498-.07 6.004 6.004 0 0 1 3.431-5.142 3.999 3.999 0 1 1 5.123 0ZM10.5 5a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Z',
   };
   const svg = (path) =>
     `<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="${path}"/></svg>`;
   const STATUS_ICONS = {
     review: 'eye', reapprove: 'history', changes: 'fileDiff', failed: 'x', pending: 'dot', approved: 'check',
-    draft: 'pencil',
+    draft: 'pencil', author: 'person', assignee: 'person',
   };
   const CHECK_ICONS = {
     SUCCESS: ['octicon-check', 'var(--fgColor-success)', PATHS.check],
@@ -69,6 +70,9 @@
       console.warn('[GitHub UI Tweaks] Could not save', key, error);
     }
   };
+
+  // Returns the signed-in user's login.
+  const viewer = () => document.querySelector('meta[name="user-login"]')?.content;
 
   // Entries in local storage, which a new tab draws from at once. A changed entry moves to the end, so the oldest go
   // first once there are more than STORE_KEPT. A burst of changes is saved once, over whatever other tabs have saved.
@@ -176,8 +180,8 @@
     return byNumber;
   };
 
-  // What GitHub's row shows: number, author, draft, open, review, and checks. GitHub fills review and checks a moment
-  // after the row and shows skeletons until then, so the status follows on a later pass.
+  // What GitHub's row shows: number, author, assignees, draft, open, review, and checks. GitHub fills review and checks
+  // a moment after the row and shows skeletons until then, so the status follows on a later pass.
   const CHECK_STATES = { 'octicon-check': 'SUCCESS', 'octicon-x': 'FAILURE', 'octicon-dot-fill': 'PENDING' };
   const readRow = (row) => {
     const number = Number(/\/pull\/(\d+)$/.exec(row.querySelector(TITLE_LINK)?.getAttribute('href'))?.[1]);
@@ -193,6 +197,8 @@
       number,
       login,
       name: authorLink?.textContent.replace(/\s*\([^)]*\)$/, '') || login,
+      assignees: [...row.querySelectorAll('[class*="metadataAssignees"] [aria-label^="Filter by assignee "]')]
+        .map((button) => button.getAttribute('aria-label').replace('Filter by assignee ', '')),
       isDraft: stateLabel.startsWith('Draft'),
       open: /^(Open|Draft)/.test(stateLabel),
       review,
@@ -206,6 +212,7 @@
     number: pr.number,
     login: pr.author?.displayLogin,
     name: pr.author?.displayName ?? pr.author?.displayLogin,
+    assignees: (pr.assignees ?? []).map((assignee) => assignee.login),
     isDraft: Boolean(pr.isDraft),
     open: pr.state === OPEN,
     review: status?.reviewDecisionState?.replace('REPO_PULL_REQUEST_REVIEW_DECISION_', ''),
@@ -225,13 +232,14 @@
     return Object.fromEntries(results.map((status) => [status.id, status]));
   };
 
-  // Whether an approval stands on a pull request, or was dismissed, from each reviewer's latest review in the pull
-  // request's own page data. A changes request outranks both.
+  // Reads each reviewer's most recent review from the pull request's own page data and returns CHANGES, APPROVED,
+  // LAPSED (an approval GitHub dismissed), or NONE. CHANGES wins over the rest. Asking a reviewer to review again
+  // moves them from the completed reviews to the pending requests, which drops their changes request.
   const fetchApproval = async (repo, number) => {
     const { completedReviews = [] } = await getJson(`/${repo}/pull/${number}/page_data/review_requests`);
     const has = (state, dismissed) => completedReviews.some((review) => review.state === `REVIEW_STATE_${state}`
       && (!dismissed || review.dismissedReviewState === `REVIEW_STATE_${dismissed}`));
-    if (has('CHANGES_REQUESTED')) return 'NONE';
+    if (has('CHANGES_REQUESTED')) return 'CHANGES';
     if (has('APPROVED')) return 'APPROVED';
     return has('DISMISSED', 'APPROVED') ? 'LAPSED' : 'NONE';
   };
@@ -298,17 +306,29 @@
     draft: ['WIP', 'Draft in progress'],
     reapprove: ['Re-approve', 'Approval dismissed, awaiting re-approval'],
     review: ['Review', 'Awaiting review'],
+    author: ['Author'],
+    assignee: ['Others'],
   };
   const statusOf = (info) => {
     if (!info.open) return null;
     if (info.ci === 'FAILURE' || info.ci === 'ERROR') return 'failed';
-    if (info.review === 'CHANGES_REQUESTED') return 'changes';
+    // GitHub keeps CHANGES_REQUESTED in the review decision after a re-request, so confirm it against the reviews.
+    if (info.review === 'CHANGES_REQUESTED'
+      && (approvalOf(layout.repo, info.number, !info.loading) ?? 'CHANGES') === 'CHANGES') return 'changes';
     if (info.ci === 'PENDING' || info.ci === 'EXPECTED') return 'pending';
     if (info.review === 'APPROVED') return 'approved';
     if (info.isDraft) return 'draft';
     const approval = approvalOf(layout.repo, info.number, !info.loading);
     if (approval === 'APPROVED' && !info.review) return 'approved';
     return approval === 'LAPSED' ? 'reapprove' : 'review';
+  };
+
+  // When someone else's pull request is assigned only to others, the turn is theirs whatever the step: the author's, or
+  // others'.
+  const turnOf = (info) => {
+    const me = viewer();
+    if (!info.open || !me || info.login === me || !info.assignees.length || info.assignees.includes(me)) return null;
+    return info.assignees.includes(info.login) ? 'author' : 'assignee';
   };
 
   // The type comes from the issue the pull request closes. Only without one do labels named after a type stand in, so
@@ -428,23 +448,26 @@
     const cell = row.querySelector('[class*="metadataReview"]');
     if (!cell) return;
     const id = `${layout.repo}#${info.number}`;
-    let kind = statusOf(info);
+    // The row shows its assignees from the start, so a turn skips the memory.
+    const turn = turnOf(info);
+    let kind = turn ?? statusOf(info);
     const last = lastKinds.get(id);
-    if (info.loading) {
+    if (!turn && info.loading) {
       if (kind && STATUSES[last]) kind = last;
-    } else if (info.loading === false && kind && last !== kind) {
+    } else if (!turn && info.loading === false && kind && last !== kind) {
       // Only a row GitHub has filled is remembered. A stack member outside the list may have no status yet.
       lastKinds.set(id, kind);
     }
+    const [text, description] = STATUSES[kind] ?? [];
+    const title = turn ? `Assigned to ${info.assignees.join(', ')}` : description;
     const current = cell.querySelector(':scope > .ghut-status');
-    if (current?.dataset.kind === (kind ?? undefined)) return;
+    if (current?.dataset.kind === (kind ?? undefined) && current?.title === title) return;
     current?.remove();
     if (!kind) return;
-    const [text, description] = STATUSES[kind];
     const chip = icon(`ghut-status ghut-status-${kind}`, PATHS[STATUS_ICONS[kind]]);
     chip.append(element('span', 'ghut-status-text', text));
     chip.dataset.kind = kind;
-    chip.title = description;
+    chip.title = title;
     cell.append(chip);
   };
 
@@ -762,7 +785,7 @@
     const stacks = stacksByNumber(loadStacks(repo, regroup));
     // A list with an open pull request fills its stacks; a list of closed ones shows only what it lists.
     const units = buildUnits(rows, stacks, rows.some((info) => info.open));
-    const me = document.querySelector('meta[name="user-login"]')?.content;
+    const me = viewer();
     const authors = [...new Set(units.map((unit) => unit.author))].sort((a, b) => (b === me) - (a === me));
     const byAuthor = authors.length > 1;
     const names = new Map(rows.map((info) => [info.login, info.name]));

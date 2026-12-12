@@ -28,6 +28,10 @@ Each row in the list gains three marks:
 - a **status chip** in the review column: Failing, Changes, Running, Approved, WIP, Review, or Re-approve after someone dismisses an approval,
 - a **thread counter** on the comment icon, counting the unresolved review threads on each open pull request that isn't a draft.
 
+Changes clears once the author asks each reviewer who requested changes to review again. The chip then shows the next status that applies, such as Review.
+
+On someone else's pull request whose assignees are all other people, the status chip names whose turn it is instead of the step. It reads Author when the author is an assignee, and Others otherwise. Its tooltip lists the assignees.
+
 ## Install
 
 The extension isn't in a store. Load it unpacked in a Chromium browser such as Edge or Chrome.

@@ -227,7 +227,9 @@ ul[data-ghut-grouped] {
   display: none !important;
 }
 
-.ghut-status-draft { --ghut-colour: var(--fgColor-muted); }
+.ghut-status-draft,
+.ghut-status-author,
+.ghut-status-assignee { --ghut-colour: var(--fgColor-muted); }
 .ghut-status-review { --ghut-colour: var(--fgColor-accent); }
 .ghut-status-pending { --ghut-colour: var(--fgColor-attention); }
 .ghut-status-changes { --ghut-colour: var(--fgColor-severe); }
