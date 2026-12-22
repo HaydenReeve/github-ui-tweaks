@@ -94,6 +94,7 @@ The repository uses these folders.
 - `tests/bench/` holds the benchmark, which runs in the page and isn't part of the extension.
 - `assets/readme/` holds this README's images.
 - `.githooks/` holds the leak guard hooks, described in its README.
+- `.github/` holds the pull request template.
 
 ## Licence
 
