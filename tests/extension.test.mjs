@@ -39,7 +39,7 @@ test('each pull request shows its type, its status, and its unresolved threads',
     'Rename the menu | #7 | hubot | Changes | 0',
     'Update the docs | #6 | hubot | Re-approve | 0',
     'Translate the menu | #5 | hubot | Author | 0',
-    'Build the index | #4· not in this list | mona | 1/3 | Approved | — | 0',
+    'Build the index | #4· not in this list | mona | 1/3 | Approved | \u2014 | 0',
   ]);
 });
 

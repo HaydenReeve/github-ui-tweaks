@@ -30,7 +30,7 @@ const row = ({ number, title, author, checks, review, draft, position, assignee,
     <a data-testid="author-filter-link" href="${REPO}/pulls?q=is%3Apr+author%3A${author}">${author}</a>
     ${position ? `<button aria-label="Pull request stack, position ${position} of 3">${position}/3</button>` : ''}
     <div class="metadataReview-x">
-      ${review ? `<a data-testid="review-decision-compact" aria-label="Filter by review: ${review}">${review}</a>` : '<span class="emptyPlaceholder-x">—</span>'}
+      ${review ? `<a data-testid="review-decision-compact" aria-label="Filter by review: ${review}">${review}</a>` : '<span class="emptyPlaceholder-x">\u2014</span>'}
     </div>
     <div class="metadataStatus-x">
       ${checks ? `<button data-testid="checks-status-badge-button"><svg class="octicon ${checks}"></svg></button>` : ''}
