@@ -114,7 +114,7 @@ The repository uses these folders.
 - `tests/bench/` holds the benchmark, which runs in the page and isn't part of the extension.
 - `assets/readme/` holds this README's images.
 - `.githooks/` holds the leak guard hooks, described in its README.
-- `.github/` holds the leak guard and Dependabot merge workflows, the version of the shared leak guard check, and the pull request template. The shared `Leak guard` check in [`HaydenReeve/.github`](https://github.com/HaydenReeve/.github) also reads every pull request, and a leak in its commits, title, or description blocks the merge.
+- `.github/` holds the test, prose quality, leak guard, and Dependabot merge workflows, the versions of the shared checks, and the pull request template. The shared checks in [`HaydenReeve/.github`](https://github.com/HaydenReeve/.github) read every pull request, and a leak, a failing unit test, or new text that breaks the prose rules blocks the merge.
 
 ## Licence
 

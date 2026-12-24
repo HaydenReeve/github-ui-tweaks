@@ -1,0 +1,45 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pull-requests: write
+
+## A newer push to a pull request cancels the older run. The newest run then writes the comment.
+concurrency:
+  group: unit-tests-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      ## The check compares the pull request's merge commit with its first parent.
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Install Playwright
+        run: npm ci
+
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium --no-shell
+
+      ## Runs after a failed setup step too, so the comment says that the tests didn't start.
+      - name: Check
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/unit-tests
