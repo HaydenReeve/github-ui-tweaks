@@ -70,6 +70,25 @@ The centring matches GitHub's class names, such as `content__` and `constrainedH
 
 Edit the files in `src/`, then reload the extension as in Install.
 
+### Tests
+
+The tests load the extension in a headless Chromium, open made-up GitHub pages, and check what the browser shows. They need Node.js 20 or later.
+
+Set them up once, from the repository's root. On Linux, add `--with-deps` to the second command to install Chromium's system libraries too.
+
+```sh
+npm ci
+npx playwright install chromium --no-shell
+```
+
+Then run them.
+
+```sh
+npx playwright test
+```
+
+`tests/github.mjs` holds the made-up pages and the answer to each request the extension makes. A request without an answer there fails the test, so add one when the extension reads a new route. The tests invent both the pages and the answers, so they can't notice when GitHub changes its markup or its internal routes.
+
 ### Benchmark
 
 `tests/bench/pr-list.bench.js` measures the pull request list as the installed extension draws it.
@@ -91,6 +110,7 @@ Chromium doesn't accept SVG extension icons, so the `icon-<size>.png` files are 
 The repository uses these folders.
 
 - `src/` holds the extension. The browser loads this folder unpacked, so `manifest.json` stays at its root.
+- `tests/` holds the unit tests, which `package.json` and `playwright.config.mjs` at the root set up.
 - `tests/bench/` holds the benchmark, which runs in the page and isn't part of the extension.
 - `assets/readme/` holds this README's images.
 - `.githooks/` holds the leak guard hooks, described in its README.
