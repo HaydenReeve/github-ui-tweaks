@@ -40,13 +40,14 @@
     fileDiff: 'M1 1.75C1 .784 1.784 0 2.75 0h7.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16H2.75A1.75 1.75 0 0 1 1 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V4.664a.25.25 0 0 0-.073-.177l-2.914-2.914a.25.25 0 0 0-.177-.073ZM8 3.25a.75.75 0 0 1 .75.75v1.5h1.5a.75.75 0 0 1 0 1.5h-1.5v1.5a.75.75 0 0 1-1.5 0V7h-1.5a.75.75 0 0 1 0-1.5h1.5V4A.75.75 0 0 1 8 3.25Zm-3 8a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1-.75-.75Z',
     history: 'm.427 1.927 1.215 1.215a8.002 8.002 0 1 1-1.6 5.685.75.75 0 1 1 1.493-.154 6.5 6.5 0 1 0 1.18-4.458l1.358 1.358A.25.25 0 0 1 3.896 6H.25A.25.25 0 0 1 0 5.75V2.104a.25.25 0 0 1 .427-.177ZM7.75 4a.75.75 0 0 1 .75.75v2.992l2.028.812a.75.75 0 0 1-.557 1.392l-2.5-1A.751.751 0 0 1 7 8.25v-3.5A.75.75 0 0 1 7.75 4Z',
     pencil: 'M11.013 1.427a1.75 1.75 0 0 1 2.474 0l1.086 1.086a1.75 1.75 0 0 1 0 2.474l-8.61 8.61c-.21.21-.47.364-.756.445l-3.251.93a.75.75 0 0 1-.927-.928l.929-3.25c.081-.286.235-.547.445-.758l8.61-8.61Zm.176 4.823L9.75 4.81l-6.286 6.287a.253.253 0 0 0-.064.108l-.558 1.953 1.953-.558a.249.249 0 0 0 .108-.064Zm1.238-3.763a.25.25 0 0 0-.354 0L10.811 3.75l1.439 1.44 1.263-1.263a.25.25 0 0 0 0-.354Z',
+    sync: 'M1.705 8.005a.75.75 0 0 1 .834.656 5.5 5.5 0 0 0 9.592 2.97l-1.204-1.204a.25.25 0 0 1 .177-.427h3.646a.25.25 0 0 1 .25.25v3.646a.25.25 0 0 1-.427.177l-1.38-1.38A7.002 7.002 0 0 1 1.05 8.84a.75.75 0 0 1 .656-.834ZM8 2.5a5.487 5.487 0 0 0-4.131 1.869l1.204 1.204A.25.25 0 0 1 4.896 6H1.25A.25.25 0 0 1 1 5.75V2.104a.25.25 0 0 1 .427-.177l1.38 1.38A7.002 7.002 0 0 1 14.95 7.16a.75.75 0 0 1-1.49.178A5.5 5.5 0 0 0 8 2.5Z',
     person: 'M10.561 8.073a6.005 6.005 0 0 1 3.432 5.142.75.75 0 1 1-1.498.07 4.5 4.5 0 0 0-8.99 0 .75.75 0 0 1-1.498-.07 6.004 6.004 0 0 1 3.431-5.142 3.999 3.999 0 1 1 5.123 0ZM10.5 5a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Z',
   };
   const svg = (path) =>
     `<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="${path}"/></svg>`;
   const STATUS_ICONS = {
-    review: 'eye', reapprove: 'history', changes: 'fileDiff', failed: 'x', pending: 'dot', approved: 'check',
-    draft: 'pencil', author: 'person', assignee: 'person',
+    review: 'eye', rereview: 'sync', reapprove: 'history', changes: 'fileDiff', failed: 'x', pending: 'dot',
+    approved: 'check', draft: 'pencil', author: 'person', assignee: 'person',
   };
   const CHECK_ICONS = {
     SUCCESS: ['octicon-check', 'var(--fgColor-success)', PATHS.check],
@@ -234,14 +235,30 @@
 
   // Reads each reviewer's most recent review from the pull request's own page data and returns CHANGES, APPROVED,
   // LAPSED (an approval GitHub dismissed), or NONE. CHANGES wins over the rest. Asking a reviewer to review again
-  // moves them from the completed reviews to the pending requests, which drops their changes request.
+  // moves them from the completed reviews to the pending requests, which drops their review. The newest page of the
+  // timeline still holds it, so a person asked again whose latest review there is a dismissed approval is LAPSED too.
   const fetchApproval = async (repo, number) => {
-    const { completedReviews = [] } = await getJson(`/${repo}/pull/${number}/page_data/review_requests`);
+    const { completedReviews = [], pendingReviewRequests = [] } =
+      await getJson(`/${repo}/pull/${number}/page_data/review_requests`);
     const has = (state, dismissed) => completedReviews.some((review) => review.state === `REVIEW_STATE_${state}`
       && (!dismissed || review.dismissedReviewState === `REVIEW_STATE_${dismissed}`));
     if (has('CHANGES_REQUESTED')) return 'CHANGES';
     if (has('APPROVED')) return 'APPROVED';
-    return has('DISMISSED', 'APPROVED') ? 'LAPSED' : 'NONE';
+    if (has('DISMISSED', 'APPROVED')) return 'LAPSED';
+    const asked = new Set(pendingReviewRequests.filter((request) => request.reviewer?.reviewerType === 'User')
+      .map((request) => request.reviewer.displayLogin));
+    if (!asked.size) return 'NONE';
+    const { items = [] } = await getJson(`/${repo}/pull/${number}/page_data/timeline?direction=desc`);
+    // Newest first, so the first review from each person is their latest.
+    const latest = new Map();
+    for (const item of items) {
+      const login = item.user?.displayLogin;
+      if (item.type === 'TIMELINE_ITEM_TYPE_PULL_REQUEST_REVIEW' && asked.has(login) && !latest.has(login)) {
+        latest.set(login, item.additionalInfo?.pullRequestReview);
+      }
+    }
+    return [...latest.values()].some((review) => review?.state === 'dismissed' && review.dismissedState === 'approved')
+      ? 'LAPSED' : 'NONE';
   };
 
   // Unresolved review threads on a pull request, from its own page data. The route gives THREADS_PAGE threads at a
@@ -297,13 +314,14 @@
 
   // A status only for open pull requests: closed ones keep GitHub's review column. GitHub gives a review decision only
   // where the base branch requires reviews, so without an approval or a changes request from it, the reviewers' latest
-  // reviews decide between Approved, Re-approve, and Review.
+  // reviews decide between Approved, Re-review, Re-approve, and Review.
   const STATUSES = {
     failed: ['Failing', 'Checks failing'],
     changes: ['Changes', 'Changes requested'],
     pending: ['Running', 'Checks running'],
     approved: ['Approved', 'Approved'],
     draft: ['WIP', 'Draft in progress'],
+    rereview: ['Re-review', 'Changes addressed, awaiting re-review'],
     reapprove: ['Re-approve', 'Approval dismissed, awaiting re-approval'],
     review: ['Review', 'Awaiting review'],
     author: ['Author'],
@@ -320,6 +338,8 @@
     if (info.isDraft) return 'draft';
     const approval = approvalOf(layout.repo, info.number, !info.loading);
     if (approval === 'APPROVED' && !info.review) return 'approved';
+    // A changes request still in the decision here has its reviewer asked to review again.
+    if (info.review === 'CHANGES_REQUESTED') return 'rereview';
     return approval === 'LAPSED' ? 'reapprove' : 'review';
   };
 

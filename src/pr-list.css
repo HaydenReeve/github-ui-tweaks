@@ -236,6 +236,11 @@ ul[data-ghut-grouped] {
 .ghut-status-failed { --ghut-colour: var(--fgColor-danger); }
 .ghut-status-approved { --ghut-colour: var(--fgColor-success); }
 
+/* A changes request answered with a request to review again: Review's blue, lifted towards the text colour. */
+.ghut-status-rereview {
+  --ghut-colour: color-mix(in srgb, var(--fgColor-accent) 75%, var(--fgColor-default));
+}
+
 /* A dismissed approval: teal, between Review's blue and Approved's green, lifted towards the text colour. */
 .ghut-status-reapprove {
   --ghut-colour: color-mix(in srgb, var(--display-teal-fgColor) 75%, var(--fgColor-default));

@@ -25,10 +25,10 @@ Each change follows GitHub's light and dark themes.
 Each row in the list gains three marks:
 
 - a **type chip** from the issue type of the one issue the pull request closes, or failing that from its `bug`, `enhancement`, or `chore` label,
-- a **status chip** in the review column: Failing, Changes, Running, Approved, WIP, Review, or Re-approve after someone dismisses an approval,
+- a **status chip** in the review column: Failing, Changes, Running, Approved, WIP, Review, Re-review after the author answers a changes request, or Re-approve after someone dismisses an approval,
 - a **thread counter** on the comment icon, counting the unresolved review threads on each open pull request that isn't a draft.
 
-Changes clears once the author asks each reviewer who requested changes to review again. The chip then shows the next status that applies, such as Review.
+Changes becomes Re-review once the author asks each reviewer who requested changes to review again. Re-approve stays after the author asks a reviewer whose approval someone dismissed to review again.
 
 On someone else's pull request whose assignees are all other people, the status chip names whose turn it is instead of the step. It reads Author when the author is an assignee, and Others otherwise. Its tooltip lists the assignees.
 
@@ -54,7 +54,8 @@ The extension needs no token and declares no API permissions. It runs on `github
 - the pull request list and its deferred review and check status,
 - the repository's `/stacks` page and each stack's own page,
 - the closing issue each pull request links to,
-- each pull request's `page_data/review_requests` and `page_data/threads`, for each reviewer's most recent review and the review threads.
+- each pull request's `page_data/review_requests` and `page_data/threads`, for each reviewer's most recent review and the review threads,
+- the newest page of a pull request's `page_data/timeline`, when a review request to a person is open and no completed review decides the chip.
 
 The list script runs from the start of the page. It draws from its caches in the frame GitHub's rows arrive, then refreshes in the background. The extension keeps collapsed cards, stacks, issue types, statuses, approvals, thread counts, and tab counts in the browser's storage for `github.com`, under keys that start with `ghut-`. Nothing leaves your browser except requests to GitHub.
 
@@ -63,6 +64,8 @@ The list script runs from the start of the page. It draws from its caches in the
 This extension is unofficial, and GitHub does not endorse it.
 
 The pull request list reads GitHub's internal routes. When GitHub changes one and grouping fails, the list falls back to GitHub's plain layout, and the console logs a `[GitHub UI Tweaks]` warning.
+
+The timeline route gives the newest 25 events. When a reviewer's dismissed approval is older than those, the chip shows Review in place of Re-approve.
 
 The centring matches GitHub's class names, such as `content__` and `constrainedHeader__`. When GitHub renames those components, the centring stops working.
 
