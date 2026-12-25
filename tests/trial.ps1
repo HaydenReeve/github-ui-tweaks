@@ -1,0 +1,3 @@
+function Get-Trial {
+  gci
+}

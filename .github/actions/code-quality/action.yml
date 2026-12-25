@@ -1,0 +1,7 @@
+name: Code quality
+description: Runs the shared check on this repository. The version appears only here.
+
+runs:
+  using: composite
+  steps:
+    - uses: HaydenReeve/.github/actions/code-quality@cc689b3438ad36e358cbc650df6317a504e895ec
