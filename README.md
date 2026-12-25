@@ -47,7 +47,7 @@ After you pull a change, select **Reload** on the extension's card and refresh t
 
 ## How It Works
 
-The extension needs no token and declares no API permissions. It runs on `github.com` and reads GitHub's page data with your signed-in session.
+The extension works without a token, and its manifest doesn't declare any API permissions. It runs on `github.com` and reads GitHub's page data with your signed-in session.
 
 `pr-list.js` reads these routes on `github.com`:
 
@@ -56,7 +56,7 @@ The extension needs no token and declares no API permissions. It runs on `github
 - the closing issue each pull request links to,
 - each pull request's `page_data/review_requests` and `page_data/threads`, for each reviewer's most recent review and the review threads.
 
-The list script runs from the start of the page. It draws from its caches in the frame GitHub's rows arrive, then refreshes in the background. The extension keeps collapsed cards, stacks, issue types, statuses, approvals, thread counts, and tab counts in the browser's storage for `github.com`, under keys that start with `ghut-`. Nothing leaves your browser except requests to GitHub.
+The list script runs from the start of the page. It draws from its caches in the frame GitHub's rows arrive, then refreshes in the background. The extension keeps collapsed cards, stacks, issue types, statuses, approvals, thread counts, and tab counts in the browser's storage for `github.com`, under keys that start with `ghut-`. Only requests to GitHub leave your browser.
 
 ## Limits
 

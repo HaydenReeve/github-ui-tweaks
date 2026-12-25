@@ -1,22 +1,24 @@
 // Benchmarks pr-list.js as the installed extension draws it. Run this file in the page, from DevTools or Claude in
 // Chrome, on a repository's pull request list, then call `ghutBench.tabSwitch('Open')` once per sample and
-// `ghutBench.summary()` for the medians. It watches from outside the extension, so it measures what the reader sees,
-// and reads the extension's own timing marks for what the page cannot see: its requests and drawing steps.
+// `ghutBench.summary()` for the medians. It watches from outside the extension, so it measures what the reader sees.
+// The page cannot see the extension's requests or drawing steps. This file reads those from the extension's own timing
+// marks.
 //
 // `ghutBench.load()` reports a full page load. Run it after the page has settled.
 //
 // One sample clicks a state tab and reports, in milliseconds after the click:
-//   rows      GitHub's new rows replace the old ones, or its skeleton
-//   grouped   the extension has grouped them
-//   ungroups  times the list lost its grouping after the click
-//   bareFrames   painted frames in which the new rows stood ungrouped, or a row had no type column or status
-//   filled    GitHub has filled every row's review and checks
-//   header, status, types, threads, extra   the extension's last insertion of each kind
-//   settled   the last change of any kind inside the list
-//   moves, lastMove   frames in which the list, or a tracked row once the new rows are in, changed position or width
-//   shifts, cls, lastShift   layout shifts the browser reports, with the elements that moved
+//   rows      GitHub's new rows replace the old ones, or its skeleton.
+//   grouped   the extension has grouped them.
+//   ungroups  times the list lost its grouping after the click.
+//   bareFrames   painted frames in which the new rows stood ungrouped, or a row had no type column or status.
+//   filled    GitHub has filled every row's review and checks.
+//   header, status, types, threads, extra   the extension's last insertion of each kind.
+//   settled   the last change of any kind inside the list.
+//   moves, lastMove   frames in which position or width changed, for the list or for a tracked row once
+//             the new rows are in.
+//   shifts, cls, lastShift   layout shifts the browser reports, with the elements that moved.
 //   groupings, requests, peak, lastRequest   the extension's regroupings, its requests, the most in flight at once,
-//             and when the last one ended
+//             and when the last one ended.
 window.ghutBench = (() => {
   const TITLE_LINK = 'a[data-testid="listitem-title-link"]';
   const KINDS = { header: 'ghut-header', status: 'ghut-status', types: 'ghut-types', threads: 'ghut-threads', extra: 'ghut-extra' };
@@ -136,8 +138,9 @@ window.ghutBench = (() => {
       }
     });
 
-    // What each frame painted, read just after the paint so the extension's own work in that frame is in. A row is
-    // found again every frame by its pull request, since GitHub replaces its element.
+    // What each frame painted. The script reads it immediately after the paint. The reading then includes the
+    // extension's own work in that frame. A row is found again every frame by its pull request, since GitHub replaces
+    // its element.
     let tracked = null;
     let positions = '';
     let moves = 0;
@@ -200,7 +203,7 @@ window.ghutBench = (() => {
     return sorted.length ? sorted[Math.floor((sorted.length - 1) / 2)] : undefined;
   };
 
-  // Median and range of each measure, per tab and cache state.
+  // Median and range of each measure for each tab and cache state.
   const summary = () => {
     const groups = {};
     for (const sample of samples) (groups[`${sample.label}${sample.cold ? ' cold' : ''}`] ??= []).push(sample);
