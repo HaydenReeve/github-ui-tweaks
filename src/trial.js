@@ -1,1 +1,1 @@
-export const same = (a, b) => a == b;
+export const same = (a, b) => a === b;

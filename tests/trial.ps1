@@ -1,3 +1,3 @@
 function Get-Trial {
-  gci
+    Get-ChildItem
 }
