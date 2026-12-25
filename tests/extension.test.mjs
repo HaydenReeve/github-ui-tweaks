@@ -14,6 +14,7 @@ const readGroups = async (page) =>
       items
         .filter((item) => item.checkVisibility())
         .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
+        // biome-ignore lint/performance/useDomNodeTextContent: textContent runs the lines of a row together
         .map((item) => (item.querySelector('h3') ?? item).innerText),
     )
   ).map(joinLines);
@@ -60,13 +61,12 @@ test("All, Open, Drafts, and Closed tabs replace GitHub's two and count their pu
   await page.goto(LIST);
   await expect
     .poll(() =>
-      page
-        .locator('.listContainer-x a:not(ul a)')
-        .evaluateAll((links) =>
-          links
-            .filter((link) => link.checkVisibility())
-            .map((link) => `${link.innerText.replace(/\s+/, ' ')}: ${new URL(link.href).searchParams.get('q')}`),
-        ),
+      page.locator('.listContainer-x a:not(ul a)').evaluateAll((links) =>
+        links
+          .filter((link) => link.checkVisibility())
+          // biome-ignore lint/performance/useDomNodeTextContent: textContent includes the parts that GitHub hides
+          .map((link) => `${link.innerText.replace(/\s+/, ' ')}: ${new URL(link.href).searchParams.get('q')}`),
+      ),
     )
     .toEqual([
       'All 9: is:pr is:open',
