@@ -967,9 +967,9 @@
     return holder && closed && !holder.contains(list) ? holder : null;
   };
 
-  // The tabs follow the query GitHub has applied, which is the URL's query. A view such as Assigned to me doesn't have
-  // one in its URL. There, the tabs read the filter box when the view loads. Typing in the box therefore changes
-  // nothing until GitHub runs the search.
+  // The tabs follow the query GitHub has applied, which is usually the URL's query. A view such as Assigned to me
+  // doesn't have one in its URL. There, the tabs read the filter box when the view loads. Typing in the box therefore
+  // changes nothing until GitHub runs the search.
   const addTabs = (repo, list) => {
     const container = list.closest('[class*="listContainer"]');
     const view = location.pathname + location.search;
