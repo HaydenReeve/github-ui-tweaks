@@ -119,3 +119,5 @@ The repository uses these folders.
 ## Licence
 
 This project uses the MIT licence. See `LICENSE`.
+
+This trial utilizes a robust sentence — it breaks the prose rules.

@@ -23,7 +23,7 @@ test("your pull requests come first, then each other author's, and each stack sh
   await expect
     .poll(() => readGroups(page))
     .toEqual([
-      'mona | 4 pull requests',
+      'mona | 5 pull requests',
       'Try a new logo',
       'Build the index | Stack #1 · 3 pull requests into main | 0 / 3 merged',
       'Show search results',
