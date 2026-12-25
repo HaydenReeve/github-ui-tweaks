@@ -222,7 +222,7 @@ ul[data-ghut-grouped] {
   min-width: 104px;
 }
 
-/* GitHub's review button sets its own display, so hiding it takes !important. */
+/* GitHub's review button sets its own display, so hiding it needs the important flag. */
 [class*="metadataReview"]:has(> .ghut-status) > :not(.ghut-status) {
   display: none !important;
 }
@@ -236,13 +236,14 @@ ul[data-ghut-grouped] {
 .ghut-status-failed { --ghut-colour: var(--fgColor-danger); }
 .ghut-status-approved { --ghut-colour: var(--fgColor-success); }
 
-/* A dismissed approval: teal, between Review's blue and Approved's green, lifted towards the text colour. */
+/* Teal marks a dismissed approval. It sits between Review's blue and Approved's green, lifted towards
+   the text colour. */
 .ghut-status-reapprove {
   --ghut-colour: color-mix(in srgb, var(--display-teal-fgColor) 75%, var(--fgColor-default));
 }
 
-/* Unresolved review threads: a counter on the corner of the comment icon. Every row's icon makes room for it, so the
-   comment counts stay in line. */
+/* Unresolved review threads: a counter on the corner of the comment icon. Every row's icon makes room for it.
+   The comment counts therefore stay in line. */
 ul[data-ghut-grouped] :has(> svg[aria-label$=" comments"]) {
   position: relative;
 }

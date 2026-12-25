@@ -1,14 +1,15 @@
-// Reworks a repo's pull request list: author cards with stack cards inside, a type chip before each title, a status in
-// the review column, unresolved threads on the comment icon, and All, Open, Drafts, and Closed tabs. GitHub's React
-// list owns its rows, so the script never moves them: it writes each row's order and card edges into its own
-// stylesheet, keyed by PR number, and adds only its own headers, chips, and rows for stack members missing from the
-// list.
+// Reworks a repo's pull request list. It adds author cards with stack cards inside, a type chip before each title, and
+// a status in the review column. It shows unresolved threads on the comment icon, and adds All, Open, Drafts, and
+// Closed tabs. GitHub's React list owns its rows. The script never moves them. Instead, it writes each row's order and
+// card edges into its own stylesheet, keyed by PR number. It adds only its own headers, chips, and rows for stack
+// members missing from the list.
 //
-// For speed, grouping and status read GitHub's own rows, and everything a request answers is cached: each pass draws
-// the cached stacks, types, statuses, approvals, and thread counts in the frame the rows arrive, then refreshes them
-// behind and redraws only what changed. The script runs from document start, so a page load groups before it paints.
+// For speed, grouping and status read GitHub's own rows. The script also caches everything a request answers. Each pass
+// draws the cached stacks, types, statuses, approvals, and thread counts in the frame the rows arrive. It then
+// refreshes them behind and redraws only what changed. The script runs from document start. A page load therefore
+// groups before it paints.
 //
-// Content scripts share one global scope, so the script keeps its names inside this function.
+// Content scripts share one global scope. The script therefore keeps its names inside this function.
 (() => {
   const LIST_PATH = /^\/([^/]+)\/([^/]+)\/pulls(?:\/(?!_)[^?#]*)?$/;
   const JSON_REQUEST = {
@@ -74,8 +75,9 @@
   // Returns the signed-in user's login.
   const viewer = () => document.querySelector('meta[name="user-login"]')?.content;
 
-  // Entries in local storage, which a new tab draws from at once. A changed entry moves to the end, so the oldest go
-  // first once there are more than STORE_KEPT. A burst of changes is saved once, over whatever other tabs have saved.
+  // Entries in local storage, which a new tab draws from at once. A changed entry moves to the end. The oldest
+  // therefore go first once there are more than STORE_KEPT. The store saves a burst of changes once, over whatever
+  // other tabs have saved.
   const store = (key) => {
     const entries = readJson(localStorage, key, {});
     let saving = false;
@@ -146,9 +148,10 @@
       });
   };
 
-  // The last stacks at once, so the list groups in the frame its rows arrive: this page's own last answer, or else the
-  // one kept in local storage. An answer older than a minute refreshes behind, one request per repo at a time, and
-  // `onChange` runs when the refresh differs. A failed refresh keeps the last stacks and waits a minute.
+  // Returns the last stacks at once. The list then groups in the frame its rows arrive. The stacks are this page's own
+  // last answer, or else the one kept in local storage. An answer older than a minute refreshes behind, one request per
+  // repo at a time, and `onChange` runs when the refresh differs. A failed refresh keeps the last stacks and waits a
+  // minute.
   const stackAnswers = new Map();
   const stackRefreshes = new Map();
   const loadStacks = (repo, onChange) => {
@@ -181,7 +184,7 @@
   };
 
   // What GitHub's row shows: number, author, assignees, draft, open, review, and checks. GitHub fills review and checks
-  // a moment after the row and shows skeletons until then, so the status follows on a later pass.
+  // a moment after the row and shows skeletons until then. The status therefore follows on a later pass.
   const CHECK_STATES = { 'octicon-check': 'SUCCESS', 'octicon-x': 'FAILURE', 'octicon-dot-fill': 'PENDING' };
   const readRow = (row) => {
     const number = Number(/\/pull\/(\d+)$/.exec(row.querySelector(TITLE_LINK)?.getAttribute('href'))?.[1]);
@@ -207,7 +210,8 @@
     };
   };
 
-  // The same fields for a stack member missing from the list, from its stack page and the deferred status endpoint.
+  // The same fields for a stack member missing from the list. They come from its stack page and the deferred status
+  // endpoint.
   const fromData = (pr, status) => ({
     number: pr.number,
     login: pr.author?.displayLogin,
@@ -220,8 +224,8 @@
     checks: status?.statusCheckRollup,
   });
 
-  // Review and check status for pull requests outside the list, by pull request id. The last answers are kept, so
-  // their rows draw with a status at once.
+  // Review and check status for pull requests outside the list, by pull request id. The script keeps the last
+  // answers. Their rows therefore draw with a status at once.
   const statusKey = (repo) => `ghut-status:${repo}`;
   const loadStatus = async (repo, pullRequests) => {
     const query = new URLSearchParams();
@@ -272,7 +276,8 @@
     }
   };
 
-  // A fact about a pull request from its own page data. The last answer is kept, so the next page draws it at once.
+  // A fact about a pull request from its own page data. The script keeps the last answer. The next page therefore
+  // draws it at once.
   // With `ask` set, a pull request this page has not asked about in the last five minutes is asked again, and a
   // changed answer redraws the chips.
   const pageFact = (name, fetchFact) => {
@@ -295,9 +300,9 @@
   const approvalOf = pageFact('approvals', fetchApproval);
   const openThreadsOf = pageFact('threads', fetchOpenThreads);
 
-  // A status only for open pull requests: closed ones keep GitHub's review column. GitHub gives a review decision only
-  // where the base branch requires reviews, so without an approval or a changes request from it, the reviewers' latest
-  // reviews decide between Approved, Re-approve, and Review.
+  // Only open pull requests get a status. Closed ones keep GitHub's review column. GitHub gives a review decision only
+  // where the base branch requires reviews. The reviewers' most recent reviews decide between Approved, Re-approve, and
+  // Review when GitHub's decision isn't an approval or a changes request.
   const STATUSES = {
     failed: ['Failing', 'Checks failing'],
     changes: ['Changes', 'Changes requested'],
@@ -356,8 +361,8 @@
     return cache;
   };
 
-  // GitHub links a single closing issue straight to that issue's page data. With several it gives no link, so labels
-  // decide.
+  // When a pull request closes one issue, GitHub links straight to that issue's page data. With several issues, it
+  // doesn't give a link, and labels decide.
   const resolveTypes = async (pr) => {
     if (pr.linkedIssueCount === 1 && pr.linkedIssueUrl) {
       const issue = await getPayload(pr.linkedIssueUrl)
@@ -422,7 +427,7 @@
   };
 
   // Type chips lead the row in a fixed-width column. The column is there from the first pass, before any type is
-  // known, so the title never moves when the chips arrive.
+  // known. The title therefore never moves when the chips arrive.
   const addTypes = (row, types = []) => {
     const heading = row.querySelector(TITLE_LINK)?.closest('h3, h4');
     if (!heading) return;
@@ -441,14 +446,14 @@
     }));
   };
 
-  // The status takes over GitHub's review column, just after the stack column. While GitHub fills in the row's review
-  // and checks, the chip keeps the last status it showed for the pull request, then follows what GitHub gives.
+  // The status takes over GitHub's review column, directly after the stack column. While GitHub fills in the row's
+  // review and checks, the chip keeps the last status it showed for the pull request, then follows what GitHub gives.
   const lastKinds = store('ghut-kinds');
   const addStatus = (row, info) => {
     const cell = row.querySelector('[class*="metadataReview"]');
     if (!cell) return;
     const id = `${layout.repo}#${info.number}`;
-    // The row shows its assignees from the start, so a turn skips the memory.
+    // The row shows its assignees from the start. A turn therefore skips the memory.
     const turn = turnOf(info);
     let kind = turn ?? statusOf(info);
     const last = lastKinds.get(id);
@@ -589,7 +594,7 @@
     ]);
   };
 
-  // React writes a value such as `4/6` as separate text nodes, so this swaps all of an element's own text at once.
+  // React writes a value such as `4/6` as separate text nodes, so this swaps all the element's own text at once.
   const replaceText = (parent, text) => {
     [...parent.childNodes].filter((child) => child.nodeType === Node.TEXT_NODE).forEach((child) => child.remove());
     parent.append(text);
@@ -598,9 +603,9 @@
   const placeholder = (list) =>
     list.querySelector('[class*="emptyPlaceholder"]')?.cloneNode(true) ?? element('span', '', '—');
 
-  // An open stack member that is not in this list, on another page or filtered out, drawn as a copy of one of
-  // GitHub's rows with every field rewritten, so its columns line up. Its checkbox is off, because GitHub's bulk
-  // actions cannot see it. A field the copy lacks stays as it is.
+  // Draws an open stack member that this list leaves out, either on another page or filtered out. The new row is a copy
+  // of one of GitHub's rows with every field rewritten. Its columns therefore line up. Its checkbox is off, because
+  // GitHub's bulk actions cannot see it. A field the copy lacks stays as it is.
   const extraRow = (list, repo, pr, info) => {
     const rows = [...list.children].filter((row) => !row.matches(OWN_ROWS));
     const template = rows.find((row) => row.querySelector('[aria-label^="Pull request stack"]')) ?? rows[0];
@@ -676,8 +681,9 @@
     return node;
   };
 
-  // GitHub re-renders rows, which drops the chips, so every pass puts back what is missing and follows GitHub's
-  // review and checks as they arrive. Thread counters come after every status, so the statuses' requests go first.
+  // GitHub re-renders rows, which drops the chips. Every pass therefore puts back what is missing and follows GitHub's
+  // review and checks as they arrive. Thread counters come after every status. The statuses' requests therefore go
+  // first.
   const addAllChips = (list) => {
     if (layout?.list !== list) return;
     if (layout.extrasWait && !list.querySelector(`:scope > li:not(${OWN_ROWS}) [class*="Skeleton"]`)) layout.drawExtras();
@@ -700,8 +706,8 @@
     delete list.dataset.ghutAuthors;
   };
 
-  // Units in list order: a lone pull request, or a whole stack at its first listed member. Outside a closed view, a
-  // stack also takes its open members that are not in the list.
+  // Units in list order: an unstacked pull request, or a whole stack at its first listed member. Outside a closed view,
+  // a stack also takes its open members that are not in the list.
   const buildUnits = (rows, stacks, fillStacks) => {
     const listed = new Map(rows.map((info) => [info.number, info]));
     const units = [];
@@ -770,7 +776,7 @@
         schedule();
       }
     };
-    // A step that fails leaves GitHub's own list, until new rows or new stacks try again.
+    // A step that fails leaves GitHub's own list. New rows or new stacks try again.
     try {
       drawGroups(list, repo, rows, numbers, current, regroup);
     } catch (error) {
@@ -800,7 +806,7 @@
       }
       items.push({ ...item, node });
     };
-    // The old grouping goes and the new one is drawn in the same frame, so the list never shows ungrouped.
+    // The old grouping goes and the new one is drawn in the same frame. The list therefore never shows ungrouped.
     clearList(list);
     for (const login of authors) {
       // Lone pull requests first, then stacks, each in list order.
@@ -933,7 +939,7 @@
     return counts;
   };
 
-  // Runs the tab's query through GitHub's own filter box, so the list updates in place. A modified click follows the
+  // Runs the tab's query through GitHub's own filter box. The list then updates in place. A modified click follows the
   // link, and so does any click the filter box cannot take.
   const runQuery = (event, query) => {
     const input = filterInput();
@@ -948,8 +954,8 @@
     }
   };
 
-  // GitHub's Open and Closed links, as the smallest element that holds both and no rows. GitHub nests them differently
-  // after an in-page navigation, so the script finds them by their queries and not by layout.
+  // GitHub's Open and Closed links, as the smallest element around both that has no rows inside. GitHub nests them
+  // differently after an in-page navigation. The script therefore finds them by their queries and not by layout.
   const stateLinks = (repo, list) => {
     const links = [...(list.closest('[class*="listContainer"]')?.querySelectorAll(`a[href^="/${repo}/pulls?"]`) ?? [])]
       .filter((link) => !list.contains(link));
@@ -961,8 +967,9 @@
     return holder && closed && !holder.contains(list) ? holder : null;
   };
 
-  // The tabs follow the query GitHub has applied: the URL's, or on a view such as Assigned to me, the filter box's when
-  // the view loads, so typing in the box changes nothing until GitHub runs the search.
+  // The tabs follow the query GitHub has applied, which is usually the URL's query. A view such as Assigned to me
+  // doesn't have one in its URL. There, the tabs read the filter box when the view loads. Typing in the box therefore
+  // changes nothing until GitHub runs the search.
   const addTabs = (repo, list) => {
     const container = list.closest('[class*="listContainer"]');
     const view = location.pathname + location.search;
@@ -1011,9 +1018,9 @@
     }
   };
 
-  // GitHub swaps rows with React and navigates without reloading. New rows are grouped at once, before the frame that
-  // would paint them bare. Every other change waits for the next frame, and the signature check stops the script's own
-  // insertions from regrouping the list.
+  // GitHub swaps rows with React and changes pages without reloading. New rows are grouped at once, before the frame
+  // that would paint them bare. Every other change waits for the next frame, and the signature check stops the script's
+  // own insertions from regrouping the list.
   new MutationObserver(() => {
     const list = LIST_PATH.test(location.pathname) && document.querySelector(TITLE_LINK)?.closest('ul');
     if (list && list.dataset.ghutRows !== rowsKey(list)) groupList();

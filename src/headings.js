@@ -1,5 +1,6 @@
-// Mirrors Obsidian's Heading Level Indent plugin at 20px a level: content under an Hn sits (n - 1) steps in, and the
-// Hn itself one step left of its content, so H1 and H2 both sit flush. Content before the first heading stays flush.
+// Mirrors Obsidian's Heading Level Indent plugin at 20px a level. Content under an Hn sits (n - 1) steps in, and the
+// Hn itself sits one step left of its content. H1 and H2 therefore both sit flush. Content before the first heading
+// stays flush.
 const STEP_PX = 20;
 const HEADING_TAG = /^H([1-6])$/;
 
@@ -54,7 +55,7 @@ const schedule = () => {
   }
 };
 
-// GitHub renders bodies with React and navigates with Turbo, so re-run whenever the DOM gains nodes. The script writes
-// only styles and attributes, which a childList observer ignores, so it cannot retrigger itself.
+// GitHub renders bodies with React and changes pages with Turbo, so re-run whenever the DOM gains nodes. The script
+// writes only styles and attributes, which a childList observer ignores, so it cannot retrigger itself.
 new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
 indentAll();
