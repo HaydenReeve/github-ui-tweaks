@@ -21,7 +21,13 @@
 //             and when the last one ended.
 window.ghutBench = (() => {
   const TITLE_LINK = 'a[data-testid="listitem-title-link"]';
-  const KINDS = { header: 'ghut-header', status: 'ghut-status', types: 'ghut-types', threads: 'ghut-threads', extra: 'ghut-extra' };
+  const KINDS = {
+    header: 'ghut-header',
+    status: 'ghut-status',
+    types: 'ghut-types',
+    threads: 'ghut-threads',
+    extra: 'ghut-extra',
+  };
   const QUIET_MS = 1500;
   const TIMEOUT_MS = 12_000;
   const samples = [];
@@ -32,11 +38,17 @@ window.ghutBench = (() => {
     return list?.getClientRects().length ? list : null;
   };
   // GitHub's own rows, without the extension's copies of stack members from other pages.
-  const rowsKey = (list) => [...(list?.querySelectorAll(`:scope > li:not(.ghut-extra) ${TITLE_LINK}`) ?? [])]
-    .map((link) => link.getAttribute('href')).join(' ');
-  const describe = (node) => (node?.nodeType === 1
-    ? `${node.tagName.toLowerCase()}.${[...node.classList].slice(0, 2).join('.').replace(/[-_]+[A-Za-z0-9]{5,}/g, '')}`
-    : 'gone');
+  const rowsKey = (list) =>
+    [...(list?.querySelectorAll(`:scope > li:not(.ghut-extra) ${TITLE_LINK}`) ?? [])]
+      .map((link) => link.getAttribute('href'))
+      .join(' ');
+  const describe = (node) =>
+    node?.nodeType === 1
+      ? `${node.tagName.toLowerCase()}.${[...node.classList]
+          .slice(0, 2)
+          .join('.')
+          .replace(/[-_]+[A-Za-z0-9]{5,}/g, '')}`
+      : 'gone';
   const rect = (node) => {
     const box = node?.getBoundingClientRect();
     return box ? [box.x, box.y, box.width].map(Math.round).join(',') : 'none';
@@ -68,12 +80,20 @@ window.ghutBench = (() => {
     const shifts = [];
     const observer = new PerformanceObserver((entries) => {
       for (const entry of entries.getEntries()) {
-        shifts.push([Math.round(entry.startTime), Number(entry.value.toFixed(4)),
-          entry.sources.slice(0, 3).map((source) => describe(source.node)).join(' ')]);
+        shifts.push([
+          Math.round(entry.startTime),
+          Number(entry.value.toFixed(4)),
+          entry.sources
+            .slice(0, 3)
+            .map((source) => describe(source.node))
+            .join(' '),
+        ]);
       }
     });
     observer.observe({ type: 'layout-shift', buffered: true });
-    await new Promise((resolve) => { setTimeout(resolve, 300); });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 300);
+    });
     observer.disconnect();
     const paint = performance.getEntriesByType('paint').find((entry) => entry.name === 'first-contentful-paint');
     const marks = marksSince(0);
@@ -90,7 +110,8 @@ window.ghutBench = (() => {
   // memory, which only a page reload clears.
   const clearCaches = () => {
     for (const storage of [sessionStorage, localStorage]) {
-      Object.keys(storage).filter((key) => /^ghut-(stacks|types|counts|approvals|threads|status)/.test(key))
+      Object.keys(storage)
+        .filter((key) => /^ghut-(stacks|types|counts|approvals|threads|status)/.test(key))
         .forEach((key) => storage.removeItem(key));
     }
   };
@@ -110,12 +131,20 @@ window.ghutBench = (() => {
     let fresh = false;
     let lastChange = 0;
     const now = () => Math.round(performance.now() - start);
-    const once = (name) => { sample[name] ??= now(); };
+    const once = (name) => {
+      sample[name] ??= now();
+    };
 
     const shifts = new PerformanceObserver((entries) => {
       for (const entry of entries.getEntries()) {
-        sample.shifts.push([Math.round(entry.startTime - start), Number(entry.value.toFixed(4)),
-          entry.sources.slice(0, 3).map((source) => describe(source.node)).join(' ')]);
+        sample.shifts.push([
+          Math.round(entry.startTime - start),
+          Number(entry.value.toFixed(4)),
+          entry.sources
+            .slice(0, 3)
+            .map((source) => describe(source.node))
+            .join(' '),
+        ]);
       }
     });
     const changes = new MutationObserver((records) => {
@@ -133,7 +162,8 @@ window.ghutBench = (() => {
       for (const record of records) {
         for (const node of record.addedNodes) {
           if (node.nodeType !== 1) continue;
-          for (const [kind, className] of Object.entries(KINDS)) if (node.classList.contains(className)) last[kind] = now();
+          for (const [kind, className] of Object.entries(KINDS))
+            if (node.classList.contains(className)) last[kind] = now();
         }
       }
     });
@@ -153,14 +183,20 @@ window.ghutBench = (() => {
       if (!running) return;
       const list = listOf();
       if (list) {
-        const bare = fresh && (list.dataset.ghutGrouped === undefined
-          || list.querySelector(':scope > li:not(.ghut-header):not(:has(.ghut-types, .ghut-status))'));
+        const bare =
+          fresh &&
+          (list.dataset.ghutGrouped === undefined ||
+            list.querySelector(':scope > li:not(.ghut-header):not(:has(.ghut-types, .ghut-status))'));
         if (bare) sample.bareFrames++;
         if (fresh) tracked ??= list.querySelector(TITLE_LINK)?.getAttribute('href');
         const title = tracked && list.querySelector(`${TITLE_LINK}[href="${tracked}"]`);
         const row = title?.closest('li');
-        const next = [rect(list), rect(title), rect(row?.querySelector('[class*="metadataReview"]')),
-          rect(row?.querySelector('[class*="metadataUtility"]'))].join(' ');
+        const next = [
+          rect(list),
+          rect(title),
+          rect(row?.querySelector('[class*="metadataReview"]')),
+          rect(row?.querySelector('[class*="metadataUtility"]')),
+        ].join(' ');
         if (positions && next !== positions) {
           moves++;
           sample.lastMove = now();
@@ -191,9 +227,14 @@ window.ghutBench = (() => {
     shifts.disconnect();
     changes.disconnect();
 
-    Object.assign(sample, last, marksSince(start), { settled: lastChange, moves, timedOut: now() > TIMEOUT_MS,
+    Object.assign(sample, last, marksSince(start), {
+      settled: lastChange,
+      moves,
+      timedOut: now() > TIMEOUT_MS,
       cls: Number(sample.shifts.reduce((sum, shift) => sum + shift[1], 0).toFixed(4)),
-      lastShift: sample.shifts.at(-1)?.[0], rowsShown: listOf()?.querySelectorAll(TITLE_LINK).length });
+      lastShift: sample.shifts.at(-1)?.[0],
+      rowsShown: listOf()?.querySelectorAll(TITLE_LINK).length,
+    });
     samples.push(sample);
     return sample;
   };
@@ -207,17 +248,46 @@ window.ghutBench = (() => {
   const summary = () => {
     const groups = {};
     for (const sample of samples) (groups[`${sample.label}${sample.cold ? ' cold' : ''}`] ??= []).push(sample);
-    const measures = ['rows', 'grouped', 'ungroups', 'bareFrames', 'filled', 'header', 'extra', 'types', 'status', 'threads', 'settled',
-      'moves', 'lastMove', 'cls', 'lastShift', 'groupings', 'firstGrouping', 'requests', 'peak',
-      'lastRequest'];
-    return Object.fromEntries(Object.entries(groups).map(([name, group]) => [name, {
-      runs: group.length,
-      ...Object.fromEntries(measures.map((measure) => {
-        const values = group.map((sample) => sample[measure]).filter((value) => value !== undefined);
-        return [measure, values.length ? `${median(values)} (${Math.min(...values)}-${Math.max(...values)})` : '-'];
-      })),
-      shifts: `${median(group.map((sample) => sample.shifts.length))}`,
-    }]));
+    const measures = [
+      'rows',
+      'grouped',
+      'ungroups',
+      'bareFrames',
+      'filled',
+      'header',
+      'extra',
+      'types',
+      'status',
+      'threads',
+      'settled',
+      'moves',
+      'lastMove',
+      'cls',
+      'lastShift',
+      'groupings',
+      'firstGrouping',
+      'requests',
+      'peak',
+      'lastRequest',
+    ];
+    return Object.fromEntries(
+      Object.entries(groups).map(([name, group]) => [
+        name,
+        {
+          runs: group.length,
+          ...Object.fromEntries(
+            measures.map((measure) => {
+              const values = group.map((sample) => sample[measure]).filter((value) => value !== undefined);
+              return [
+                measure,
+                values.length ? `${median(values)} (${Math.min(...values)}-${Math.max(...values)})` : '-',
+              ];
+            }),
+          ),
+          shifts: `${median(group.map((sample) => sample.shifts.length))}`,
+        },
+      ]),
+    );
   };
 
   return { tabSwitch, load, summary, samples, clearCaches };
