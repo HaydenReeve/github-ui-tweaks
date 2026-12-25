@@ -104,7 +104,7 @@ test('markdown steps in under each heading, and each heading level has its own c
       blocks.evaluateAll((elements) =>
         elements.map((element) => {
           const { left } = element.closest('.markdown-body').getBoundingClientRect();
-          return `${element.innerText}: ${element.getBoundingClientRect().left - left}px`;
+          return `${element.textContent}: ${element.getBoundingClientRect().left - left}px`;
         }),
       ),
     )

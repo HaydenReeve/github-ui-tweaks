@@ -262,10 +262,14 @@
   const statusKey = (repo) => `ghut-status:${repo}`;
   const loadStatus = async (repo, pullRequests) => {
     const query = new URLSearchParams();
-    pullRequests.forEach((pr) => query.append('pr_ids[]', pr.id));
+    pullRequests.forEach((pr) => {
+      query.append('pr_ids[]', pr.id);
+    });
     const { results } = (await getPayload(`/${repo}/pulls/_deferred?${query}`)).repoPullsDashboardDeferredRoute;
     const kept = store(statusKey(repo));
-    results.forEach((status) => kept.set(status.id, status));
+    results.forEach((status) => {
+      kept.set(status.id, status);
+    });
     return Object.fromEntries(results.map((status) => [status.id, status]));
   };
 
@@ -663,7 +667,11 @@
 
   // React writes a value such as `4/6` as separate text nodes, so this swaps all the element's own text at once.
   const replaceText = (parent, text) => {
-    [...parent.childNodes].filter((child) => child.nodeType === Node.TEXT_NODE).forEach((child) => child.remove());
+    [...parent.childNodes]
+      .filter((child) => child.nodeType === Node.TEXT_NODE)
+      .forEach((child) => {
+        child.remove();
+      });
     parent.append(text);
   };
 
@@ -692,7 +700,9 @@
     node.classList.remove(...[...node.classList].filter((name) => name.startsWith('unreadBorder')));
     node.classList.add('ghut-extra');
     node.setAttribute('aria-label', pr.title);
-    node.querySelectorAll('.ghut-types, .ghut-status, .ghut-threads').forEach((chip) => chip.remove());
+    node.querySelectorAll('.ghut-types, .ghut-status, .ghut-threads').forEach((chip) => {
+      chip.remove();
+    });
 
     const link = node.querySelector(TITLE_LINK);
     link.href = pr.permalink;
@@ -778,9 +788,9 @@
   };
 
   const clearList = (list) => {
-    list
-      .querySelectorAll(`:scope > :is(${OWN_ROWS}), .ghut-types, .ghut-status, .ghut-threads`)
-      .forEach((node) => node.remove());
+    list.querySelectorAll(`:scope > :is(${OWN_ROWS}), .ghut-types, .ghut-status, .ghut-threads`).forEach((node) => {
+      node.remove();
+    });
     delete list.dataset.ghutGrouped;
     delete list.dataset.ghutAuthors;
   };
@@ -949,7 +959,9 @@
     // a row GitHub is still filling has no checks to rewrite, so `extrasWait` draws them again once the rows fill.
     let statuses = readJson(localStorage, statusKey(repo), {});
     const drawExtras = () => {
-      extras.forEach((info, node) => node.remove());
+      extras.forEach((_info, node) => {
+        node.remove();
+      });
       extras.clear();
       for (const item of items.filter((i) => i.extra)) {
         const info = fromData(item.extra, statuses[item.extra.id]);

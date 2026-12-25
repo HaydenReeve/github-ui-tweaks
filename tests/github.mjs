@@ -1,7 +1,7 @@
 // A made-up GitHub for the tests: one repository's pull request list, one pull request's page, and the answers to
 // the requests the extension makes. The markup has only what the extension reads and what puts a row on screen.
 import { fileURLToPath } from 'node:url';
-import { test as base, chromium, expect } from 'playwright/test';
+import { test as base, expect } from 'playwright/test';
 
 const EXTENSION = fileURLToPath(new URL('../src', import.meta.url));
 const REPO = '/acme/widgets';
@@ -148,8 +148,8 @@ ANSWERS[`${REPO}/pull/8/page_data/threads`].threads = [
 // A browser with the extension installed and nothing stored. This file supplies every answer, and a request or
 // WebSocket without one fails the test. The browser can't look up any host, so nothing leaves the machine.
 export const test = base.extend({
-  context: async ({}, use) => {
-    const context = await chromium.launchPersistentContext('', {
+  context: async ({ playwright }, use) => {
+    const context = await playwright.chromium.launchPersistentContext('', {
       channel: 'chromium',
       viewport: { width: 1800, height: 1000 },
       args: [

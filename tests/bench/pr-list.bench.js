@@ -112,7 +112,9 @@ window.ghutBench = (() => {
     for (const storage of [sessionStorage, localStorage]) {
       Object.keys(storage)
         .filter((key) => /^ghut-(stacks|types|counts|approvals|threads|status)/.test(key))
-        .forEach((key) => storage.removeItem(key));
+        .forEach((key) => {
+          storage.removeItem(key);
+        });
     }
   };
 
@@ -247,7 +249,11 @@ window.ghutBench = (() => {
   // Median and range of each measure for each tab and cache state.
   const summary = () => {
     const groups = {};
-    for (const sample of samples) (groups[`${sample.label}${sample.cold ? ' cold' : ''}`] ??= []).push(sample);
+    for (const sample of samples) {
+      const group = `${sample.label}${sample.cold ? ' cold' : ''}`;
+      groups[group] ??= [];
+      groups[group].push(sample);
+    }
     const measures = [
       'rows',
       'grouped',
