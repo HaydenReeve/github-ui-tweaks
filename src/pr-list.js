@@ -32,22 +32,36 @@
 
   // Octicon paths.
   const PATHS = {
-    stack: 'M7.122.392a1.75 1.75 0 0 1 1.756 0l5.003 2.902c.83.481.83 1.68 0 2.162L8.878 8.358a1.75 1.75 0 0 1-1.756 0L2.119 5.456a1.25 1.25 0 0 1 0-2.162ZM8.125 1.69a.248.248 0 0 0-.25 0l-4.63 2.685 4.63 2.685a.248.248 0 0 0 .25 0l4.63-2.685ZM1.601 7.789a.75.75 0 0 1 1.025-.273l5.249 3.044a.248.248 0 0 0 .25 0l5.249-3.044a.75.75 0 0 1 .752 1.298l-5.248 3.044a1.75 1.75 0 0 1-1.756 0L1.874 8.814A.75.75 0 0 1 1.6 7.789Zm0 3.5a.75.75 0 0 1 1.025-.273l5.249 3.044a.248.248 0 0 0 .25 0l5.249-3.044a.75.75 0 0 1 .752 1.298l-5.248 3.044a1.75 1.75 0 0 1-1.756 0l-5.248-3.044a.75.75 0 0 1-.273-1.025Z',
-    chevron: 'M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z',
-    check: 'M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z',
+    stack:
+      'M7.122.392a1.75 1.75 0 0 1 1.756 0l5.003 2.902c.83.481.83 1.68 0 2.162L8.878 8.358a1.75 1.75 0 0 1-1.756 0L2.119 5.456a1.25 1.25 0 0 1 0-2.162ZM8.125 1.69a.248.248 0 0 0-.25 0l-4.63 2.685 4.63 2.685a.248.248 0 0 0 .25 0l4.63-2.685ZM1.601 7.789a.75.75 0 0 1 1.025-.273l5.249 3.044a.248.248 0 0 0 .25 0l5.249-3.044a.75.75 0 0 1 .752 1.298l-5.248 3.044a1.75 1.75 0 0 1-1.756 0L1.874 8.814A.75.75 0 0 1 1.6 7.789Zm0 3.5a.75.75 0 0 1 1.025-.273l5.249 3.044a.248.248 0 0 0 .25 0l5.249-3.044a.75.75 0 0 1 .752 1.298l-5.248 3.044a1.75 1.75 0 0 1-1.756 0l-5.248-3.044a.75.75 0 0 1-.273-1.025Z',
+    chevron:
+      'M12.78 5.22a.749.749 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.06 0L3.22 6.28a.749.749 0 1 1 1.06-1.06L8 8.939l3.72-3.719a.749.749 0 0 1 1.06 0Z',
+    check:
+      'M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z',
     x: 'M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z',
     dot: 'M8 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z',
     eye: 'M8 2c1.981 0 3.671.992 4.933 2.078 1.27 1.091 2.187 2.345 2.637 3.023a1.62 1.62 0 0 1 0 1.798c-.45.678-1.367 1.932-2.637 3.023C11.67 13.008 9.981 14 8 14c-1.981 0-3.671-.992-4.933-2.078C1.797 10.83.88 9.576.43 8.898a1.62 1.62 0 0 1 0-1.798c.45-.677 1.367-1.931 2.637-3.022C4.33 2.992 6.019 2 8 2ZM1.679 7.932a.12.12 0 0 0 0 .136c.411.622 1.241 1.75 2.366 2.717C5.176 11.758 6.527 12.5 8 12.5c1.473 0 2.825-.742 3.955-1.715 1.124-.967 1.954-2.096 2.366-2.717a.12.12 0 0 0 0-.136c-.412-.621-1.242-1.75-2.366-2.717C10.824 4.242 9.473 3.5 8 3.5c-1.473 0-2.825.742-3.955 1.715-1.124.967-1.954 2.096-2.366 2.717ZM8 10a2 2 0 1 1-.001-3.999A2 2 0 0 1 8 10Z',
-    fileDiff: 'M1 1.75C1 .784 1.784 0 2.75 0h7.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16H2.75A1.75 1.75 0 0 1 1 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V4.664a.25.25 0 0 0-.073-.177l-2.914-2.914a.25.25 0 0 0-.177-.073ZM8 3.25a.75.75 0 0 1 .75.75v1.5h1.5a.75.75 0 0 1 0 1.5h-1.5v1.5a.75.75 0 0 1-1.5 0V7h-1.5a.75.75 0 0 1 0-1.5h1.5V4A.75.75 0 0 1 8 3.25Zm-3 8a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1-.75-.75Z',
-    history: 'm.427 1.927 1.215 1.215a8.002 8.002 0 1 1-1.6 5.685.75.75 0 1 1 1.493-.154 6.5 6.5 0 1 0 1.18-4.458l1.358 1.358A.25.25 0 0 1 3.896 6H.25A.25.25 0 0 1 0 5.75V2.104a.25.25 0 0 1 .427-.177ZM7.75 4a.75.75 0 0 1 .75.75v2.992l2.028.812a.75.75 0 0 1-.557 1.392l-2.5-1A.751.751 0 0 1 7 8.25v-3.5A.75.75 0 0 1 7.75 4Z',
-    pencil: 'M11.013 1.427a1.75 1.75 0 0 1 2.474 0l1.086 1.086a1.75 1.75 0 0 1 0 2.474l-8.61 8.61c-.21.21-.47.364-.756.445l-3.251.93a.75.75 0 0 1-.927-.928l.929-3.25c.081-.286.235-.547.445-.758l8.61-8.61Zm.176 4.823L9.75 4.81l-6.286 6.287a.253.253 0 0 0-.064.108l-.558 1.953 1.953-.558a.249.249 0 0 0 .108-.064Zm1.238-3.763a.25.25 0 0 0-.354 0L10.811 3.75l1.439 1.44 1.263-1.263a.25.25 0 0 0 0-.354Z',
-    person: 'M10.561 8.073a6.005 6.005 0 0 1 3.432 5.142.75.75 0 1 1-1.498.07 4.5 4.5 0 0 0-8.99 0 .75.75 0 0 1-1.498-.07 6.004 6.004 0 0 1 3.431-5.142 3.999 3.999 0 1 1 5.123 0ZM10.5 5a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Z',
+    fileDiff:
+      'M1 1.75C1 .784 1.784 0 2.75 0h7.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16H2.75A1.75 1.75 0 0 1 1 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V4.664a.25.25 0 0 0-.073-.177l-2.914-2.914a.25.25 0 0 0-.177-.073ZM8 3.25a.75.75 0 0 1 .75.75v1.5h1.5a.75.75 0 0 1 0 1.5h-1.5v1.5a.75.75 0 0 1-1.5 0V7h-1.5a.75.75 0 0 1 0-1.5h1.5V4A.75.75 0 0 1 8 3.25Zm-3 8a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1-.75-.75Z',
+    history:
+      'm.427 1.927 1.215 1.215a8.002 8.002 0 1 1-1.6 5.685.75.75 0 1 1 1.493-.154 6.5 6.5 0 1 0 1.18-4.458l1.358 1.358A.25.25 0 0 1 3.896 6H.25A.25.25 0 0 1 0 5.75V2.104a.25.25 0 0 1 .427-.177ZM7.75 4a.75.75 0 0 1 .75.75v2.992l2.028.812a.75.75 0 0 1-.557 1.392l-2.5-1A.751.751 0 0 1 7 8.25v-3.5A.75.75 0 0 1 7.75 4Z',
+    pencil:
+      'M11.013 1.427a1.75 1.75 0 0 1 2.474 0l1.086 1.086a1.75 1.75 0 0 1 0 2.474l-8.61 8.61c-.21.21-.47.364-.756.445l-3.251.93a.75.75 0 0 1-.927-.928l.929-3.25c.081-.286.235-.547.445-.758l8.61-8.61Zm.176 4.823L9.75 4.81l-6.286 6.287a.253.253 0 0 0-.064.108l-.558 1.953 1.953-.558a.249.249 0 0 0 .108-.064Zm1.238-3.763a.25.25 0 0 0-.354 0L10.811 3.75l1.439 1.44 1.263-1.263a.25.25 0 0 0 0-.354Z',
+    person:
+      'M10.561 8.073a6.005 6.005 0 0 1 3.432 5.142.75.75 0 1 1-1.498.07 4.5 4.5 0 0 0-8.99 0 .75.75 0 0 1-1.498-.07 6.004 6.004 0 0 1 3.431-5.142 3.999 3.999 0 1 1 5.123 0ZM10.5 5a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Z',
   };
   const svg = (path) =>
     `<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="${path}"/></svg>`;
   const STATUS_ICONS = {
-    review: 'eye', reapprove: 'history', changes: 'fileDiff', failed: 'x', pending: 'dot', approved: 'check',
-    draft: 'pencil', author: 'person', assignee: 'person',
+    review: 'eye',
+    reapprove: 'history',
+    changes: 'fileDiff',
+    failed: 'x',
+    pending: 'dot',
+    approved: 'check',
+    draft: 'pencil',
+    author: 'person',
+    assignee: 'person',
   };
   const CHECK_ICONS = {
     SUCCESS: ['octicon-check', 'var(--fgColor-success)', PATHS.check],
@@ -112,7 +126,8 @@
     markTime(`> ${name}`);
     try {
       const response = await fetch(path, JSON_REQUEST);
-      if (!response.ok) throw Object.assign(new Error(`${path} returned ${response.status}`), { status: response.status });
+      if (!response.ok)
+        throw Object.assign(new Error(`${path} returned ${response.status}`), { status: response.status });
       return await response.json();
     } finally {
       markTime(`< ${name}`);
@@ -123,9 +138,11 @@
   // Runs at most `limit` of the tasks at once.
   const pooled = async (tasks, limit) => {
     const queue = [...tasks];
-    await Promise.all(Array.from({ length: limit }, async () => {
-      while (queue.length) await queue.shift()();
-    }));
+    await Promise.all(
+      Array.from({ length: limit }, async () => {
+        while (queue.length) await queue.shift()();
+      }),
+    );
   };
 
   // The repo's open stacks, from GitHub's own stack pages. A repo without stacks has none, and a stack that closes
@@ -137,9 +154,11 @@
       throw error;
     };
     const list = await getPayload(`/${repo}/stacks`).then((p) => p.repoStacksListRoute?.stacks ?? [], missing([]));
-    const details = await Promise.all(list.map((s) => getPayload(new URL(s.url, location.origin).pathname)
-      .catch(missing(null))));
-    return details.map((detail) => detail?.repoStackDetailRoute)
+    const details = await Promise.all(
+      list.map((s) => getPayload(new URL(s.url, location.origin).pathname).catch(missing(null))),
+    );
+    return details
+      .map((detail) => detail?.repoStackDetailRoute)
       .filter((route) => route?.stack && route.pullRequests?.length)
       .map(({ stack, pullRequests }) => {
         const bottom = pullRequests.find((pr) => pr.stackPosition === 1) ?? pullRequests[0];
@@ -159,15 +178,23 @@
     const last = stackAnswers.get(repo) ?? readJson(localStorage, key, null);
     const stacks = last?.stacks ?? [];
     if (Date.now() - (last?.at ?? 0) > FRESH_MS && !stackRefreshes.has(repo)) {
-      stackRefreshes.set(repo, fetchStacks(repo).then((fresh) => {
-        stackAnswers.set(repo, { at: Date.now(), stacks: fresh });
-        writeJson(localStorage, key, stackAnswers.get(repo));
-        return fresh;
-      }, (error) => {
-        console.warn('[GitHub UI Tweaks] The stacks did not refresh:', error);
-        stackAnswers.set(repo, { at: Date.now(), stacks });
-        return stacks;
-      }).finally(() => stackRefreshes.delete(repo)));
+      stackRefreshes.set(
+        repo,
+        fetchStacks(repo)
+          .then(
+            (fresh) => {
+              stackAnswers.set(repo, { at: Date.now(), stacks: fresh });
+              writeJson(localStorage, key, stackAnswers.get(repo));
+              return fresh;
+            },
+            (error) => {
+              console.warn('[GitHub UI Tweaks] The stacks did not refresh:', error);
+              stackAnswers.set(repo, { at: Date.now(), stacks });
+              return stacks;
+            },
+          )
+          .finally(() => stackRefreshes.delete(repo)),
+      );
     }
     stackRefreshes.get(repo)?.then((fresh) => {
       if (JSON.stringify(fresh) !== JSON.stringify(stacks)) onChange();
@@ -192,16 +219,22 @@
     const authorLink = row.querySelector('a[data-testid="author-filter-link"]');
     const login = /author:([^+&\s]+)/.exec(decodeURIComponent(authorLink?.getAttribute('href') ?? ''))?.[1];
     const stateLabel = row.querySelector('svg[aria-label$="pull request"]')?.getAttribute('aria-label') ?? '';
-    const review = row.querySelector('[data-testid="review-decision-compact"]')?.getAttribute('aria-label')
-      ?.replace(/^Filter by review:\s*/, '').toUpperCase().replace(/\s+/g, '_');
-    const checkClass = [...(row.querySelector('[data-testid="checks-status-badge-button"] svg')?.classList ?? [])]
-      .find((name) => CHECK_STATES[name]);
+    const review = row
+      .querySelector('[data-testid="review-decision-compact"]')
+      ?.getAttribute('aria-label')
+      ?.replace(/^Filter by review:\s*/, '')
+      .toUpperCase()
+      .replace(/\s+/g, '_');
+    const checkClass = [...(row.querySelector('[data-testid="checks-status-badge-button"] svg')?.classList ?? [])].find(
+      (name) => CHECK_STATES[name],
+    );
     return {
       number,
       login,
       name: authorLink?.textContent.replace(/\s*\([^)]*\)$/, '') || login,
-      assignees: [...row.querySelectorAll('[class*="metadataAssignees"] [aria-label^="Filter by assignee "]')]
-        .map((button) => button.getAttribute('aria-label').replace('Filter by assignee ', '')),
+      assignees: [...row.querySelectorAll('[class*="metadataAssignees"] [aria-label^="Filter by assignee "]')].map(
+        (button) => button.getAttribute('aria-label').replace('Filter by assignee ', ''),
+      ),
       isDraft: stateLabel.startsWith('Draft'),
       open: /^(Open|Draft)/.test(stateLabel),
       review,
@@ -229,10 +262,14 @@
   const statusKey = (repo) => `ghut-status:${repo}`;
   const loadStatus = async (repo, pullRequests) => {
     const query = new URLSearchParams();
-    pullRequests.forEach((pr) => query.append('pr_ids[]', pr.id));
+    pullRequests.forEach((pr) => {
+      query.append('pr_ids[]', pr.id);
+    });
     const { results } = (await getPayload(`/${repo}/pulls/_deferred?${query}`)).repoPullsDashboardDeferredRoute;
     const kept = store(statusKey(repo));
-    results.forEach((status) => kept.set(status.id, status));
+    results.forEach((status) => {
+      kept.set(status.id, status);
+    });
     return Object.fromEntries(results.map((status) => [status.id, status]));
   };
 
@@ -241,8 +278,12 @@
   // moves them from the completed reviews to the pending requests, which drops their changes request.
   const fetchApproval = async (repo, number) => {
     const { completedReviews = [] } = await getJson(`/${repo}/pull/${number}/page_data/review_requests`);
-    const has = (state, dismissed) => completedReviews.some((review) => review.state === `REVIEW_STATE_${state}`
-      && (!dismissed || review.dismissedReviewState === `REVIEW_STATE_${dismissed}`));
+    const has = (state, dismissed) =>
+      completedReviews.some(
+        (review) =>
+          review.state === `REVIEW_STATE_${state}` &&
+          (!dismissed || review.dismissedReviewState === `REVIEW_STATE_${dismissed}`),
+      );
     if (has('CHANGES_REQUESTED')) return 'CHANGES';
     if (has('APPROVED')) return 'APPROVED';
     return has('DISMISSED', 'APPROVED') ? 'LAPSED' : 'NONE';
@@ -269,10 +310,12 @@
   const runAsks = () => {
     while (asking < REQUESTS_AT_ONCE && asks.length) {
       asking++;
-      asks.shift()().finally(() => {
-        asking--;
-        runAsks();
-      });
+      asks
+        .shift()()
+        .finally(() => {
+          asking--;
+          runAsks();
+        });
     }
   };
 
@@ -287,11 +330,16 @@
       const id = `${repo}#${number}`;
       if (ask && Date.now() - (askedAt[id] ?? 0) > FACT_FRESH_MS) {
         askedAt[id] = Date.now();
-        asks.push(() => fetchFact(repo, number).then((answer) => {
-          if (answer === answers.get(id)) return;
-          answers.set(id, answer);
-          schedule();
-        }, (error) => console.warn(`[GitHub UI Tweaks] #${number} has no ${name}:`, error)));
+        asks.push(() =>
+          fetchFact(repo, number).then(
+            (answer) => {
+              if (answer === answers.get(id)) return;
+              answers.set(id, answer);
+              schedule();
+            },
+            (error) => console.warn(`[GitHub UI Tweaks] #${number} has no ${name}:`, error),
+          ),
+        );
         runAsks();
       }
       return answers.get(id);
@@ -318,8 +366,11 @@
     if (!info.open) return null;
     if (info.ci === 'FAILURE' || info.ci === 'ERROR') return 'failed';
     // GitHub keeps CHANGES_REQUESTED in the review decision after a re-request, so confirm it against the reviews.
-    if (info.review === 'CHANGES_REQUESTED'
-      && (approvalOf(layout.repo, info.number, !info.loading) ?? 'CHANGES') === 'CHANGES') return 'changes';
+    if (
+      info.review === 'CHANGES_REQUESTED' &&
+      (approvalOf(layout.repo, info.number, !info.loading) ?? 'CHANGES') === 'CHANGES'
+    )
+      return 'changes';
     if (info.ci === 'PENDING' || info.ci === 'EXPECTED') return 'pending';
     if (info.review === 'APPROVED') return 'approved';
     if (info.isDraft) return 'draft';
@@ -353,9 +404,15 @@
     const cache = {
       get: (number) => entries[number]?.types,
       fresh: (number) => Date.now() - (entries[number]?.at ?? 0) < TYPE_CACHE_MS,
-      set: (number, types) => { entries[number] = { at: Date.now(), types }; },
-      save: () => writeJson(localStorage, key, Object.fromEntries(
-        Object.entries(entries).filter(([, entry]) => Date.now() - entry?.at < TYPE_KEPT_MS))),
+      set: (number, types) => {
+        entries[number] = { at: Date.now(), types };
+      },
+      save: () =>
+        writeJson(
+          localStorage,
+          key,
+          Object.fromEntries(Object.entries(entries).filter(([, entry]) => Date.now() - entry?.at < TYPE_KEPT_MS)),
+        ),
     };
     typeCaches.set(repo, cache);
     return cache;
@@ -365,8 +422,10 @@
   // doesn't give a link, and labels decide.
   const resolveTypes = async (pr) => {
     if (pr.linkedIssueCount === 1 && pr.linkedIssueUrl) {
-      const issue = await getPayload(pr.linkedIssueUrl)
-        .then((p) => p.issueViewerRoute?.data?.repository?.issue, () => null);
+      const issue = await getPayload(pr.linkedIssueUrl).then(
+        (p) => p.issueViewerRoute?.data?.repository?.issue,
+        () => null,
+      );
       // Type names carry a sort prefix, such as `2. Bug`.
       if (issue?.issueType?.name) {
         return [{ name: issue.issueType.name.replace(/^\d+\.\s*/, ''), color: issue.issueType.color }];
@@ -395,11 +454,14 @@
     const data = extras.filter((pr) => !cache.fresh(pr.number));
     if (missing.length) data.push(...(await listData(missing)).filter((pr) => missing.includes(pr.number)));
     try {
-      await pooled(data.map((pr) => async () => {
-        const resolved = await resolveTypes(pr);
-        types.set(pr.number, resolved);
-        cache.set(pr.number, resolved);
-      }), REQUESTS_AT_ONCE);
+      await pooled(
+        data.map((pr) => async () => {
+          const resolved = await resolveTypes(pr);
+          types.set(pr.number, resolved);
+          cache.set(pr.number, resolved);
+        }),
+        REQUESTS_AT_ONCE,
+      );
     } finally {
       if (data.length) cache.save();
     }
@@ -439,11 +501,16 @@
       heading.before(chips);
     }
     chips.dataset.types = names;
-    chips.replaceChildren(...types.map((type) => {
-      const chip = element('span', 'ghut-type', type.name);
-      chip.style.setProperty('--ghut-colour', `var(--display-${type.color?.toLowerCase()}-fgColor, var(--fgColor-muted))`);
-      return chip;
-    }));
+    chips.replaceChildren(
+      ...types.map((type) => {
+        const chip = element('span', 'ghut-type', type.name);
+        chip.style.setProperty(
+          '--ghut-colour',
+          `var(--display-${type.color?.toLowerCase()}-fgColor, var(--fgColor-muted))`,
+        );
+        return chip;
+      }),
+    );
   };
 
   // The status takes over GitHub's review column, directly after the stack column. While GitHub fills in the row's
@@ -538,10 +605,14 @@
         if (!lastInAuthor.has(item)) css += 'border-bottom:0;';
         const edge = last ? 'border-radius:0 0 6px 6px;' : 'border-bottom-color:var(--borderColor-muted);';
         // The card replaces GitHub's own ::before, its unread bar, so the card draws that bar on its inner edge.
-        rules.push(`${selector}::before{content:"";position:absolute;inset:0 12px ${last ? '8px' : '0'};width:auto;`
-          + `z-index:-1;background:color-mix(in srgb,var(--bgColor-muted) 55%,transparent);border:1px solid ${BORDER};`
-          + `border-top:0;${edge}}`);
-        rules.push(`${selector}[class*="unreadBorder"]::before{box-shadow:inset 3px 0 0 var(--bgColor-accent-emphasis)}`);
+        rules.push(
+          `${selector}::before{content:"";position:absolute;inset:0 12px ${last ? '8px' : '0'};width:auto;` +
+            `z-index:-1;background:color-mix(in srgb,var(--bgColor-muted) 55%,transparent);border:1px solid ${BORDER};` +
+            `border-top:0;${edge}}`,
+        );
+        rules.push(
+          `${selector}[class*="unreadBorder"]::before{box-shadow:inset 3px 0 0 var(--bgColor-accent-emphasis)}`,
+        );
       } else {
         css += 'padding-inline-end:12px;';
       }
@@ -596,7 +667,11 @@
 
   // React writes a value such as `4/6` as separate text nodes, so this swaps all the element's own text at once.
   const replaceText = (parent, text) => {
-    [...parent.childNodes].filter((child) => child.nodeType === Node.TEXT_NODE).forEach((child) => child.remove());
+    [...parent.childNodes]
+      .filter((child) => child.nodeType === Node.TEXT_NODE)
+      .forEach((child) => {
+        child.remove();
+      });
     parent.append(text);
   };
 
@@ -611,14 +686,23 @@
     const template = rows.find((row) => row.querySelector('[aria-label^="Pull request stack"]')) ?? rows[0];
     const node = template.cloneNode(true);
     for (const child of [node, ...node.querySelectorAll('*')]) {
-      for (const name of ['id', 'for', 'aria-labelledby', 'aria-describedby', 'data-hovercard-url', 'data-hovercard-type']) {
+      for (const name of [
+        'id',
+        'for',
+        'aria-labelledby',
+        'aria-describedby',
+        'data-hovercard-url',
+        'data-hovercard-type',
+      ]) {
         child.removeAttribute(name);
       }
     }
     node.classList.remove(...[...node.classList].filter((name) => name.startsWith('unreadBorder')));
     node.classList.add('ghut-extra');
     node.setAttribute('aria-label', pr.title);
-    node.querySelectorAll('.ghut-types, .ghut-status, .ghut-threads').forEach((chip) => chip.remove());
+    node.querySelectorAll('.ghut-types, .ghut-status, .ghut-threads').forEach((chip) => {
+      chip.remove();
+    });
 
     const link = node.querySelector(TITLE_LINK);
     link.href = pr.permalink;
@@ -662,7 +746,8 @@
       const label = button.querySelector('[class*="Button-Label"]');
       if (label) label.textContent = count;
       const mark = button.querySelector('svg');
-      if (mark) mark.outerHTML = svg(path).replace('<svg ', `<svg class="octicon ${iconClass}" style="color:${colour}" `);
+      if (mark)
+        mark.outerHTML = svg(path).replace('<svg ', `<svg class="octicon ${iconClass}" style="color:${colour}" `);
     } else {
       cell?.replaceChildren(placeholder(list));
     }
@@ -672,12 +757,14 @@
       comments.setAttribute('aria-label', `${pr.commentCount} comments`);
       replaceText(comments.parentElement, ` ${pr.commentCount}`);
     }
-    node.querySelector('[class*="metadataAssignees"]')?.replaceChildren(...(pr.assignees ?? []).map((assignee) => {
-      const avatar = element('img', 'ghut-avatar');
-      avatar.src = assignee.avatarUrl;
-      avatar.alt = assignee.login;
-      return avatar;
-    }));
+    node.querySelector('[class*="metadataAssignees"]')?.replaceChildren(
+      ...(pr.assignees ?? []).map((assignee) => {
+        const avatar = element('img', 'ghut-avatar');
+        avatar.src = assignee.avatarUrl;
+        avatar.alt = assignee.login;
+        return avatar;
+      }),
+    );
     return node;
   };
 
@@ -686,7 +773,8 @@
   // first.
   const addAllChips = (list) => {
     if (layout?.list !== list) return;
-    if (layout.extrasWait && !list.querySelector(`:scope > li:not(${OWN_ROWS}) [class*="Skeleton"]`)) layout.drawExtras();
+    if (layout.extrasWait && !list.querySelector(`:scope > li:not(${OWN_ROWS}) [class*="Skeleton"]`))
+      layout.drawExtras();
     const rows = [];
     for (const row of list.children) {
       if (row.matches('.ghut-header')) continue;
@@ -700,8 +788,9 @@
   };
 
   const clearList = (list) => {
-    list.querySelectorAll(`:scope > :is(${OWN_ROWS}), .ghut-types, .ghut-status, .ghut-threads`)
-      .forEach((node) => node.remove());
+    list.querySelectorAll(`:scope > :is(${OWN_ROWS}), .ghut-types, .ghut-status, .ghut-threads`).forEach((node) => {
+      node.remove();
+    });
     delete list.dataset.ghutGrouped;
     delete list.dataset.ghutAuthors;
   };
@@ -730,8 +819,10 @@
   };
 
   // GitHub's own rows, by their links: cheap enough to check on every change to the page.
-  const rowsKey = (list) => [...list.querySelectorAll(`:scope > li:not(.ghut-extra) ${TITLE_LINK}`)]
-    .map((link) => link.getAttribute('href')).join(' ');
+  const rowsKey = (list) =>
+    [...list.querySelectorAll(`:scope > li:not(.ghut-extra) ${TITLE_LINK}`)]
+      .map((link) => link.getAttribute('href'))
+      .join(' ');
 
   // Each new set of rows starts a pass. A pass that outlives its list, or is overtaken by a newer pass, stops.
   let generation = 0;
@@ -756,7 +847,10 @@
     list.dataset.ghutRows = rowsKey(list);
     const repo = `${match[1]}/${match[2]}`;
     addTabs(repo, list);
-    const rows = [...list.children].filter((row) => !row.matches(OWN_ROWS)).map(readRow).filter(Boolean);
+    const rows = [...list.children]
+      .filter((row) => !row.matches(OWN_ROWS))
+      .map(readRow)
+      .filter(Boolean);
     const numbers = rows.map((info) => info.number);
     // Only new rows, or a row whose state or author GitHub has since filled in, regroup the list. A new address over
     // the old rows changes nothing until GitHub swaps them.
@@ -790,7 +884,11 @@
   const drawGroups = (list, repo, rows, numbers, current, regroup) => {
     const stacks = stacksByNumber(loadStacks(repo, regroup));
     // A list with an open pull request fills its stacks; a list of closed ones shows only what it lists.
-    const units = buildUnits(rows, stacks, rows.some((info) => info.open));
+    const units = buildUnits(
+      rows,
+      stacks,
+      rows.some((info) => info.open),
+    );
     const me = viewer();
     const authors = [...new Set(units.map((unit) => unit.author))].sort((a, b) => (b === me) - (a === me));
     const byAuthor = authors.length > 1;
@@ -814,10 +912,19 @@
       const authorKey = byAuthor ? `${repo}@${login}` : null;
       const keys = authorKey ? [authorKey] : [];
       if (byAuthor) {
-        const name = names.get(login) ?? own.flatMap((u) => u.members).find((m) => m.extra?.author?.displayLogin === login)
-          ?.extra.author.displayName ?? login;
+        const name =
+          names.get(login) ??
+          own.flatMap((u) => u.members).find((m) => m.extra?.author?.displayLogin === login)?.extra.author
+            .displayName ??
+          login;
         const count = own.reduce((sum, unit) => sum + unit.members.length, 0);
-        add(authorHeader(repo, { login, name }, count), { kind: 'header', key: authorKey, keys: [], authorKey, order: order++ });
+        add(authorHeader(repo, { login, name }, count), {
+          kind: 'header',
+          key: authorKey,
+          keys: [],
+          authorKey,
+          order: order++,
+        });
       }
       for (const unit of own) {
         if (!unit.stack) {
@@ -830,10 +937,20 @@
         node.classList.toggle('ghut-in-author', byAuthor);
         add(node, { kind: 'header', key: stackKey, keys, authorKey, order: order++ });
         for (const member of unit.members) {
-          const isDraft = member.extra ? Boolean(member.extra.isDraft) : rows.find((i) => i.number === member.number).isDraft;
+          const isDraft = member.extra
+            ? Boolean(member.extra.isDraft)
+            : rows.find((i) => i.number === member.number).isDraft;
           if (member.extra) extraData.push(member.extra);
-          add(null, { kind: 'row', number: member.number, extra: member.extra, stackKey, keys: [...keys, stackKey], authorKey,
-            isDraft, order: order++ });
+          add(null, {
+            kind: 'row',
+            number: member.number,
+            extra: member.extra,
+            stackKey,
+            keys: [...keys, stackKey],
+            authorKey,
+            isDraft,
+            order: order++,
+          });
         }
       }
     }
@@ -842,7 +959,9 @@
     // a row GitHub is still filling has no checks to rewrite, so `extrasWait` draws them again once the rows fill.
     let statuses = readJson(localStorage, statusKey(repo), {});
     const drawExtras = () => {
-      extras.forEach((info, node) => node.remove());
+      extras.forEach((_info, node) => {
+        node.remove();
+      });
       extras.clear();
       for (const item of items.filter((i) => i.extra)) {
         const info = fromData(item.extra, statuses[item.extra.id]);
@@ -855,7 +974,9 @@
           console.warn(`[GitHub UI Tweaks] Could not draw #${item.number} in its stack:`, error);
         }
       }
-      layout.extrasWait = Boolean(extras.size && list.querySelector(`:scope > li:not(${OWN_ROWS}) [class*="Skeleton"]`));
+      layout.extrasWait = Boolean(
+        extras.size && list.querySelector(`:scope > li:not(${OWN_ROWS}) [class*="Skeleton"]`),
+      );
     };
 
     // Types the cache holds are drawn at once, and the rest follow.
@@ -875,22 +996,28 @@
     markTime(`grouped ${numbers.length}`);
 
     if (extraData.length) {
-      loadStatus(repo, extraData).then((fresh) => {
-        const changed = extraData.some((pr) => JSON.stringify(fresh[pr.id]) !== JSON.stringify(statuses[pr.id]));
-        if (!current() || !changed) return;
-        statuses = fresh;
-        drawExtras();
-        addAllChips(list);
-        markTime('extras');
-      }, (error) => console.warn('[GitHub UI Tweaks] Stack members outside the list have no status:', error));
+      loadStatus(repo, extraData).then(
+        (fresh) => {
+          const changed = extraData.some((pr) => JSON.stringify(fresh[pr.id]) !== JSON.stringify(statuses[pr.id]));
+          if (!current() || !changed) return;
+          statuses = fresh;
+          drawExtras();
+          addAllChips(list);
+          markTime('extras');
+        },
+        (error) => console.warn('[GitHub UI Tweaks] Stack members outside the list have no status:', error),
+      );
     }
-    loadTypes(typeStore, types, numbers, extraData).then((added) => {
-      if (!current() || !added) return;
-      addAllChips(list);
-      markTime('types');
-    }, (error) => {
-      if (current()) console.warn('[GitHub UI Tweaks] The pull request list has no types:', error);
-    });
+    loadTypes(typeStore, types, numbers, extraData).then(
+      (added) => {
+        if (!current() || !added) return;
+        addAllChips(list);
+        markTime('types');
+      },
+      (error) => {
+        if (current()) console.warn('[GitHub UI Tweaks] The pull request list has no types:', error);
+      },
+    );
   };
 
   // State tabs that replace GitHub's Open and Closed. All is every open pull request, Open leaves drafts to the Drafts
@@ -910,7 +1037,9 @@
     const tokens = query.trim().split(/\s+/).filter(Boolean);
     return {
       base: tokens.filter((token) => !STATE_TOKEN.test(token)),
-      state: tokens.filter((token) => STATE_TOKEN.test(token)).map((token) => token.toLowerCase().replace(/^state:/, 'is:')),
+      state: tokens
+        .filter((token) => STATE_TOKEN.test(token))
+        .map((token) => token.toLowerCase().replace(/^state:/, 'is:')),
     };
   };
 
@@ -926,8 +1055,10 @@
   // are asked for again.
   const countsKey = (repo, base) => `ghut-counts:${repo}|${base.join(' ')}`;
   const loadCounts = async (repo, base) => {
-    const route = (tokens) => getPayload(`/${repo}/pulls?q=${encodeURIComponent([...base, ...tokens].join(' '))}`)
-      .then((payload) => payload.repoPullsDashboardContentRoute);
+    const route = (tokens) =>
+      getPayload(`/${repo}/pulls?q=${encodeURIComponent([...base, ...tokens].join(' '))}`).then(
+        (payload) => payload.repoPullsDashboardContentRoute,
+      );
     const [all, drafts] = await Promise.all([route([]), route(['is:open', 'draft:true'])]);
     const counts = {
       All: all.openCount,
@@ -957,8 +1088,9 @@
   // GitHub's Open and Closed links, as the smallest element around both that has no rows inside. GitHub nests them
   // differently after an in-page navigation. The script therefore finds them by their queries and not by layout.
   const stateLinks = (repo, list) => {
-    const links = [...(list.closest('[class*="listContainer"]')?.querySelectorAll(`a[href^="/${repo}/pulls?"]`) ?? [])]
-      .filter((link) => !list.contains(link));
+    const links = [
+      ...(list.closest('[class*="listContainer"]')?.querySelectorAll(`a[href^="/${repo}/pulls?"]`) ?? []),
+    ].filter((link) => !list.contains(link));
     const has = (word) => links.find((link) => new URL(link.href).searchParams.get('q')?.includes(word));
     const open = has('open');
     const closed = has('closed');
@@ -998,11 +1130,15 @@
       tabs.append(link);
     }
     states.after(tabs);
-    const show = (counts) => TABS.forEach(({ label }) => { counters[label].textContent = counts[label]?.toLocaleString() ?? ''; });
+    const show = (counts) =>
+      TABS.forEach(({ label }) => {
+        counters[label].textContent = counts[label]?.toLocaleString() ?? '';
+      });
     const cached = readJson(sessionStorage, countsKey(repo, base), null);
     if (cached) show(cached.counts);
     if (Date.now() - (cached?.at ?? 0) > FRESH_MS) {
-      loadCounts(repo, base).then(show)
+      loadCounts(repo, base)
+        .then(show)
         .catch((error) => console.warn('[GitHub UI Tweaks] The state tabs have no counts:', error));
     }
   };

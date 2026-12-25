@@ -1,7 +1,7 @@
 // A made-up GitHub for the tests: one repository's pull request list, one pull request's page, and the answers to
 // the requests the extension makes. The markup has only what the extension reads and what puts a row on screen.
 import { fileURLToPath } from 'node:url';
-import { test as base, chromium, expect } from 'playwright/test';
+import { test as base, expect } from 'playwright/test';
 
 const EXTENSION = fileURLToPath(new URL('../src', import.meta.url));
 const REPO = '/acme/widgets';
@@ -15,8 +15,15 @@ const ROWS = [
   { number: 11, title: 'Show search results', author: 'mona', checks: 'octicon-dot-fill', position: 3 },
   { number: 10, title: 'Tidy the build', author: 'hubot', review: 'Approved', labels: [{ name: 'chore' }] },
   { number: 9, title: 'Try a new logo', author: 'mona', draft: true },
-  { number: 8, title: 'Query the index', author: 'mona', position: 2, comments: 3, linkedIssueCount: 1,
-    linkedIssueUrl: `${REPO}/issues/1` },
+  {
+    number: 8,
+    title: 'Query the index',
+    author: 'mona',
+    position: 2,
+    comments: 3,
+    linkedIssueCount: 1,
+    linkedIssueUrl: `${REPO}/issues/1`,
+  },
   { number: 7, title: 'Rename the menu', author: 'hubot', review: 'Changes requested' },
   { number: 6, title: 'Update the docs', author: 'hubot' },
   { number: 5, title: 'Translate the menu', author: 'hubot', assignee: 'hubot' },
@@ -84,11 +91,22 @@ const AVATARS = ['mona', 'hubot'].map((login) => `https://github.com/${login}.pn
 
 // The stack's first pull request is on the list's second page.
 const member = (stackPosition, number, title) => ({
-  id: number, number, title, stackPosition, stackSize: 3, state: 'REPO_PULL_REQUEST_STATE_OPEN',
-  author: { displayLogin: 'mona' }, permalink: `${REPO}/pull/${number}`, commentCount: 0,
+  id: number,
+  number,
+  title,
+  stackPosition,
+  stackSize: 3,
+  state: 'REPO_PULL_REQUEST_STATE_OPEN',
+  author: { displayLogin: 'mona' },
+  permalink: `${REPO}/pull/${number}`,
+  commentCount: 0,
 });
 const stack = { number: 1, size: 3, unmergedCount: 3, baseRefName: 'main', url: `${REPO}/stacks/1` };
-const pullRequests = [member(1, 4, 'Build the index'), member(2, 8, 'Query the index'), member(3, 11, 'Show search results')];
+const pullRequests = [
+  member(1, 4, 'Build the index'),
+  member(2, 8, 'Query the index'),
+  member(3, 11, 'Show search results'),
+];
 
 const listRoute = (openCount) => ({
   payload: { repoPullsDashboardContentRoute: { openCount, closedCount: 2, results: ROWS } },
@@ -98,7 +116,9 @@ const ANSWERS = {
   [`${REPO}/stacks`]: { payload: { repoStacksListRoute: { stacks: [{ url: `${STACKS}/1` }] } } },
   [`${REPO}/stacks/1`]: { payload: { repoStackDetailRoute: { stack, pullRequests } } },
   [`${REPO}/issues/1`]: {
-    payload: { issueViewerRoute: { data: { repository: { issue: { issueType: { name: '2. Feature', color: 'BLUE' } } } } } },
+    payload: {
+      issueViewerRoute: { data: { repository: { issue: { issueType: { name: '2. Feature', color: 'BLUE' } } } } },
+    },
   },
   [`${REPO}/pulls`]: listRoute(9),
   [`${REPO}/pulls?q=is:pr`]: listRoute(9),
@@ -120,14 +140,16 @@ ANSWERS[`${REPO}/pull/6/page_data/review_requests`].completedReviews = [
   { state: 'REVIEW_STATE_DISMISSED', dismissedReviewState: 'REVIEW_STATE_APPROVED' },
 ];
 ANSWERS[`${REPO}/pull/8/page_data/threads`].threads = [
-  { id: 1, isResolved: false }, { id: 2, isResolved: true }, { id: 3, isResolved: false },
+  { id: 1, isResolved: false },
+  { id: 2, isResolved: true },
+  { id: 3, isResolved: false },
 ];
 
 // A browser with the extension installed and nothing stored. This file supplies every answer, and a request or
 // WebSocket without one fails the test. The browser can't look up any host, so nothing leaves the machine.
 export const test = base.extend({
-  context: async ({}, use) => {
-    const context = await chromium.launchPersistentContext('', {
+  context: async ({ playwright }, use) => {
+    const context = await playwright.chromium.launchPersistentContext('', {
       channel: 'chromium',
       viewport: { width: 1800, height: 1000 },
       args: [
