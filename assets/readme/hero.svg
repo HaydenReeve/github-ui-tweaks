@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="title desc">
   <title id="title">GitHub UI Tweaks</title>
-  <desc id="desc">The project name as an H1 in blue, with the tagline 'A browser extension that makes GitHub read like a document.' beneath it. Three features follow as markdown headings that the extension indents and colours by level: an H2 in purple, an H3 in pink one step in, and an H4 in orange two steps in. A footer reads 'Manifest V3 · MIT'.</desc>
+  <desc id="desc">The project name as an H1 in blue, with the tagline 'A browser extension that makes GitHub read like a document.' beneath it. Three features follow as markdown headings that the extension indents and colours by level: an H2 in purple, an H3 in pink one step in, and an H4 in orange two steps in. A footer reads 'Manifest V3 · AGPL-3.0'.</desc>
 
   <rect width="1200" height="400" rx="24" fill="#0d1117"/>
 
@@ -33,5 +33,5 @@
     <rect x="56" y="84" width="52" height="18" rx="9" fill="#e6a9ca"/>
   </g>
 
-  <text x="1136" y="357" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#6e7681" text-anchor="end">Manifest V3 · MIT</text>
+  <text x="1136" y="357" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#6e7681" text-anchor="end">Manifest V3 · AGPL-3.0</text>
 </svg>

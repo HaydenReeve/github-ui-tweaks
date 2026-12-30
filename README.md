@@ -118,4 +118,4 @@ The repository uses these folders.
 
 ## Licence
 
-This project uses the MIT licence. See `LICENSE`.
+This repository uses the GNU Affero General Public License, version 3 only (`AGPL-3.0-only`). See [LICENSE](LICENSE).
