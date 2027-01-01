@@ -4,4 +4,4 @@ description: Runs the shared check on this repository. The version appears only 
 runs:
   using: composite
   steps:
-    - uses: HaydenReeve/.github/actions/code-quality@2f71c5a5c2f314a4e6d1ba434bb24a74f605fb17 # trial
+    - uses: HaydenReeve/.github/actions/code-quality@8c339152469edecbb547c43f27f18933eac81598 # trial
